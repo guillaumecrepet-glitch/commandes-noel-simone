@@ -155,6 +155,10 @@ const PRODUCTS = [
   { sku: "NC013", name: "Brioche des rois",        detail: "",        cat: "Galettes & Rois", price: 11, actif: true },
 ];
 const CATS = ["Bûches", "Douceurs", "Plateaux", "Galettes & Rois"];
+// Date de retrait minimum par catégorie (format AAAA-MM-JJ)
+const CAT_MIN_DATE = { "Galettes & Rois": "2027-01-02" };
+function minDateFor(sku) { return CAT_MIN_DATE[PRODUCT_BY_SKU[sku]?.cat] || null; }
+function isSkuAllowedOn(sku, dateIso) { const m = minDateFor(sku); return !m || (dateIso && dateIso >= m); }
 const PRODUCT_BY_SKU = Object.fromEntries(PRODUCTS.map(p => [p.sku, p]));
 
 // ============ BOUTIQUES (séries de numéros définies dans Supabase) ============
@@ -172,6 +176,7 @@ const DEFAULT_DATE = "2026-12-24";
 const QUICK_DATES = [
   { value: "2026-12-24", label: "Jeu. 24 déc." },
   { value: "2026-12-31", label: "Jeu. 31 déc." },
+  { value: "2027-01-02", label: "Sam. 2 janv." },
 ];
 const MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 const DAYS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
@@ -615,7 +620,12 @@ function OrderForm({ storeName, existing, onSaved, onCancel }) {
     if (!clientNom.trim()) e.clientNom = 'Nom obligatoire';
     if (phoneDigits(clientTel).length < 6) e.clientTel = 'Téléphone obligatoire';
     if (!dateRetrait) e.dateRetrait = 'Date obligatoire';
+    const blocked = Object.keys(items).filter(sku => !isSkuAllowedOn(sku, dateRetrait));
+    if (blocked.length > 0) {
+      e.items = `Galettes & Rois : retrait à partir du ${formatDate(CAT_MIN_DATE["Galettes & Rois"])} uniquement. Choisissez cette date, ou faites une commande séparée pour les galettes.`;
+    }
     if (paye === null) e.paye = 'Indiquez si la commande est payée';
+    if (prisPar.trim().length < 2) e.prisPar = 'Initiales obligatoires (2 lettres minimum)';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -666,19 +676,21 @@ function OrderForm({ storeName, existing, onSaved, onCancel }) {
               <div className="divide-y divide-stone-100">
                 {list.map(p => {
                   const q = items[p.sku] || 0;
+                  const allowed = isSkuAllowedOn(p.sku, dateRetrait);
                   return (
-                    <div key={p.sku} className={`flex items-center gap-2 py-2 px-1 rounded-lg ${q > 0 ? 'bg-amber-50' : ''}`}>
+                    <div key={p.sku} className={`flex items-center gap-2 py-2 px-1 rounded-lg ${!allowed && q > 0 ? 'bg-red-50' : q > 0 ? 'bg-amber-50' : ''} ${!allowed && q === 0 ? 'opacity-50' : ''}`}>
                       <div className="flex-1 min-w-0">
                         <div className="font-bold text-stone-800 text-[15px] leading-tight">{p.name}</div>
                         <div className="text-xs text-stone-500">{p.detail ? p.detail + ' · ' : ''}{euro(p.price)}</div>
+                        {!allowed && <div className="text-[11px] font-bold text-red-700">Retrait à partir du {formatDateShort(minDateFor(p.sku))} {minDateFor(p.sku).slice(0, 4)}</div>}
                       </div>
                       <button onClick={() => setQty(p.sku, q - 1)} disabled={q === 0}
                         className="w-11 h-11 rounded-xl bg-stone-100 flex items-center justify-center disabled:opacity-30 active:scale-90">
                         <Minus className="w-5 h-5" />
                       </button>
                       <div className={`w-9 text-center text-xl font-bold ${q > 0 ? 'text-amber-900' : 'text-stone-300'}`}>{q}</div>
-                      <button onClick={() => setQty(p.sku, q + 1)}
-                        className="w-11 h-11 rounded-xl flex items-center justify-center active:scale-90 shadow-sm"
+                      <button onClick={() => setQty(p.sku, q + 1)} disabled={!allowed}
+                        className="w-11 h-11 rounded-xl flex items-center justify-center active:scale-90 shadow-sm disabled:opacity-30"
                         style={{ background: SIMONE_GREEN, color: SIMONE_CREAM }}>
                         <Plus className="w-5 h-5" />
                       </button>
@@ -754,11 +766,19 @@ function OrderForm({ storeName, existing, onSaved, onCancel }) {
           <textarea value={note} onChange={e => setNote(e.target.value)} rows={2} placeholder="Ex. inscription, allergie…" className={inputCls(false) + ' resize-none'} />
         </div>
         <div>
-          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Prise par (initiales, facultatif)</label>
-          <input type="text" value={prisPar} maxLength={5} onChange={e => setPrisPar(e.target.value.toUpperCase())} placeholder="Ex. MD" className={inputCls(false) + ' uppercase tracking-widest'} />
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Prise par (initiales) *</label>
+          <input type="text" value={prisPar} maxLength={5} autoComplete="off"
+            onChange={e => { setPrisPar(e.target.value.toUpperCase()); if (errors.prisPar) setErrors({ ...errors, prisPar: null }); }}
+            placeholder="Ex. MD" className={inputCls(errors.prisPar) + ' uppercase tracking-widest'} />
+          {errors.prisPar && <div className="text-xs text-red-600 mt-1">{errors.prisPar}</div>}
         </div>
       </section>
 
+      {Object.values(errors).some(Boolean) && (
+        <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm">
+          <strong>Commande incomplète :</strong> {Object.values(errors).filter(Boolean).join(' · ')}
+        </div>
+      )}
       {saveError && (
         <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm">
           <strong>Commande NON enregistrée :</strong> {saveError}
@@ -963,14 +983,13 @@ function ChefView({ onLogout }) {
   const [storeFilter, setStoreFilter] = useState('ALL');
   const [editing, setEditing] = useState(null);
 
-  const dates = useMemo(() => Array.from(new Set(orders.map(o => o.dateRetrait))).sort(), [orders]);
-  const byDate = orders.filter(o => dateFilter === 'ALL' || o.dateRetrait === dateFilter);
+  const byDate = orders.filter(o => o.dateRetrait === dateFilter);
   const valid = byDate.filter(o => o.statut !== 'annulee');
   const agg = useMemo(() => aggregate(valid), [valid]);
   const totalUnits = Object.values(agg).reduce((s, a) => s + a.total, 0);
   const totalCA = valid.reduce((s, o) => s + o.total, 0);
   const aEncaisser = valid.filter(o => !o.paye).reduce((s, o) => s + o.total, 0);
-  const dateLabel = dateFilter === 'ALL' ? 'Toutes dates de retrait' : `Retrait ${formatDate(dateFilter)}`;
+  const dateLabel = `Retrait ${formatDate(dateFilter)}`;
 
   if (editing) {
     return (
@@ -994,20 +1013,17 @@ function ChefView({ onLogout }) {
       {error && <ErrorBanner message={error} />}
 
       <div className="max-w-3xl mx-auto px-3 pt-4 pb-16">
-        {/* Filtre date */}
-        <div className="flex gap-2 overflow-x-auto pb-2 mb-3 -mx-3 px-3 items-center">
-          <Calendar className="w-4 h-4 text-stone-500 flex-shrink-0" />
-          {Array.from(new Set([DEFAULT_DATE, ...dates])).sort().map(d => (
-            <button key={d} onClick={() => setDateFilter(d)}
-              className={`px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap ${dateFilter === d ? 'bg-stone-800 text-amber-50' : 'bg-white border border-stone-200 text-stone-600'}`}>
-              {formatDateShort(d)}
-            </button>
-          ))}
-          <button onClick={() => setDateFilter('ALL')}
-            className={`px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap ${dateFilter === 'ALL' ? 'bg-stone-800 text-amber-50' : 'bg-white border border-stone-200 text-stone-600'}`}>
-            Toutes dates
-          </button>
-          <button onClick={reload} className="ml-auto p-2 rounded-lg bg-white border border-stone-200 flex-shrink-0"><RefreshCw className="w-4 h-4" /></button>
+        {/* Filtre date : calendrier */}
+        <div className="flex items-center gap-2 mb-3">
+          <label className="flex-1 flex items-center gap-2 bg-white border-2 border-stone-200 rounded-xl px-3 py-2">
+            <Calendar className="w-5 h-5 text-stone-500 flex-shrink-0" />
+            <div className="flex-1 min-w-0">
+              <div className="text-[10px] uppercase tracking-widest text-stone-400">Date de retrait</div>
+              <input type="date" value={dateFilter} onChange={e => e.target.value && setDateFilter(e.target.value)}
+                className="w-full bg-transparent outline-none font-bold text-stone-800" />
+            </div>
+          </label>
+          <button onClick={reload} className="p-3 rounded-xl bg-white border-2 border-stone-200 flex-shrink-0" title="Rafraîchir"><RefreshCw className="w-5 h-5" /></button>
         </div>
 
         {/* Synthèse */}
