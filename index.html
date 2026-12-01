@@ -578,10 +578,10 @@ function StoreView({ storeName, onLogout }) {
 
 function ErrorBanner({ message }) {
   return (
-    <div className="max-w-3xl mx-auto mt-3 mx-3 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm flex gap-2">
+    <div className="max-w-3xl mx-auto px-3 mt-3"><div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm flex gap-2">
       <AlertCircle className="w-5 h-5 flex-shrink-0" />
       <div><strong>Problème de connexion à la base.</strong> {message}<br />Vérifiez le réseau, ou que le script SQL a bien été exécuté dans Supabase.</div>
-    </div>
+    </div></div>
   );
 }
 
