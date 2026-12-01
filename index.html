@@ -1,0 +1,1183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Noël SIMONE">
+  <meta name="theme-color" content="#1F5D4F">
+  <title>Commandes de Noël — SIMONE</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+  <link rel="icon" type="image/png" href="/apple-touch-icon.png?v=2">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.0/babel.min.js"></script>
+
+  <style>
+    body { margin: 0; background: #FAF6EC; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+    .font-serif { font-family: Georgia, "Times New Roman", serif; }
+    input, select, textarea { font-size: 16px; }
+    input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+    .safe-bottom { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #1F5D4F; z-index: 9999; }
+    #loading .spinner { width: 56px; height: 56px; border: 6px solid rgba(229,221,200,0.25); border-top-color: #E5DDC8; border-radius: 50%; animation: spin 1s linear infinite; }
+    #loading .text { margin-top: 20px; color: #E5DDC8; font-size: 14px; font-weight: 500; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden-loading { display: none !important; }
+    #error-screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; background: #fff; padding: 24px; text-align: center; z-index: 10000; }
+    #error-screen h2 { color: #991b1b; font-size: 20px; margin-bottom: 12px; }
+    #error-screen pre { background: #fef2f2; color: #7f1d1d; padding: 12px; border-radius: 8px; max-width: 90%; overflow: auto; font-size: 12px; text-align: left; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <div id="loading">
+    <div class="spinner"></div>
+    <div class="text">Chargement des commandes de Noël…</div>
+  </div>
+  <div id="root"></div>
+  <div id="error-screen">
+    <h2>Erreur de chargement</h2>
+    <p style="color:#57534e; margin-bottom:16px;">Une erreur est survenue. Détails :</p>
+    <pre id="error-details"></pre>
+    <button onclick="location.reload()" style="margin-top:16px; padding:10px 20px; background:#1F5D4F; color:#E5DDC8; border:none; border-radius:8px; font-weight:bold;">Recharger</button>
+  </div>
+
+  <script>
+    window.addEventListener('error', function(e) {
+      var errEl = document.getElementById('error-details');
+      var screen = document.getElementById('error-screen');
+      if (errEl && screen) {
+        var msg = e.message || 'Erreur inconnue';
+        if (e.filename) msg += '\n\nFichier: ' + e.filename + ':' + (e.lineno || '?');
+        if (e.error && e.error.stack) msg += '\n\n' + e.error.stack.substring(0, 800);
+        errEl.textContent = msg;
+        screen.style.display = 'flex';
+      }
+    });
+  </script>
+
+  <script>
+window.LUCIDE_ICONS = {
+  "Plus": [["path", {"d": "M5 12h14"}], ["path", {"d": "M12 5v14"}]],
+  "Minus": [["path", {"d": "M5 12h14"}]],
+  "Check": [["path", {"d": "M20 6 9 17l-5-5"}]],
+  "ArrowLeft": [["path", {"d": "m12 19-7-7 7-7"}], ["path", {"d": "M19 12H5"}]],
+  "Lock": [["rect", {"width": "18", "height": "11", "x": "3", "y": "11", "rx": "2", "ry": "2"}], ["path", {"d": "M7 11V7a5 5 0 0 1 10 0v4"}]],
+  "LogOut": [["path", {"d": "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"}], ["polyline", {"points": "16 17 21 12 16 7"}], ["line", {"x1": "21", "x2": "9", "y1": "12", "y2": "12"}]],
+  "Printer": [["polyline", {"points": "6 9 6 2 18 2 18 9"}], ["path", {"d": "M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"}], ["rect", {"width": "12", "height": "8", "x": "6", "y": "14"}]],
+  "Search": [["circle", {"cx": "11", "cy": "11", "r": "8"}], ["path", {"d": "m21 21-4.3-4.3"}]],
+  "Phone": [["path", {"d": "M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"}]],
+  "MessageSquare": [["path", {"d": "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"}]],
+  "CheckCircle2": [["path", {"d": "M21.801 10A10 10 0 1 1 17 3.335"}], ["path", {"d": "m9 11 3 3L22 4"}]],
+  "X": [["path", {"d": "M18 6 6 18"}], ["path", {"d": "m6 6 12 12"}]],
+  "Edit3": [["path", {"d": "M12 20h9"}], ["path", {"d": "M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"}]],
+  "RefreshCw": [["path", {"d": "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"}], ["path", {"d": "M21 3v5h-5"}], ["path", {"d": "M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"}], ["path", {"d": "M8 16H3v5"}]],
+  "Package": [["path", {"d": "M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"}], ["path", {"d": "M12 22V12"}], ["path", {"d": "m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"}], ["path", {"d": "m7.5 4.27 9 5.15"}]],
+  "Store": [["path", {"d": "m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"}], ["path", {"d": "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"}], ["path", {"d": "M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"}], ["path", {"d": "M2 7h20"}]],
+  "ClipboardList": [["rect", {"width": "8", "height": "4", "x": "8", "y": "2", "rx": "1", "ry": "1"}], ["path", {"d": "M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"}], ["path", {"d": "M12 11h4"}], ["path", {"d": "M12 16h4"}], ["path", {"d": "M8 11h.01"}], ["path", {"d": "M8 16h.01"}]],
+  "AlertCircle": [["circle", {"cx": "12", "cy": "12", "r": "10"}], ["line", {"x1": "12", "x2": "12", "y1": "8", "y2": "12"}], ["line", {"x1": "12", "x2": "12.01", "y1": "16", "y2": "16"}]],
+  "Loader2": [["path", {"d": "M21 12a9 9 0 1 1-6.219-8.56"}]],
+  "Euro": [["path", {"d": "M4 10h12"}], ["path", {"d": "M4 14h9"}], ["path", {"d": "M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"}]],
+  "Calendar": [["path", {"d": "M8 2v4"}], ["path", {"d": "M16 2v4"}], ["rect", {"width": "18", "height": "18", "x": "3", "y": "4", "rx": "2"}], ["path", {"d": "M3 10h18"}]],
+  "Gift": [["rect", {"x": "3", "y": "8", "width": "18", "height": "4", "rx": "1"}], ["path", {"d": "M12 8v13"}], ["path", {"d": "M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"}], ["path", {"d": "M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"}]]
+};
+  </script>
+
+  <script type="text/babel" data-presets="env,react">
+    (function() {
+      try {
+        // ============ ICÔNES ============
+        function makeIcon(paths) {
+          return function Icon(props) {
+            var p = props || {};
+            var size = p.size || 24;
+            var children = paths.map(function(entry, i) {
+              var attrs = Object.assign({ key: i }, entry[1] || {});
+              return React.createElement(entry[0], attrs);
+            });
+            return React.createElement('svg', {
+              xmlns: 'http://www.w3.org/2000/svg', width: size, height: size, viewBox: '0 0 24 24',
+              fill: 'none', stroke: p.color || 'currentColor', strokeWidth: p.strokeWidth || 2,
+              strokeLinecap: 'round', strokeLinejoin: 'round', className: p.className || '', style: p.style || {},
+            }, children);
+          };
+        }
+        var I = {};
+        Object.keys(window.LUCIDE_ICONS).forEach(function(n) { I[n] = makeIcon(window.LUCIDE_ICONS[n]); });
+
+        // ============ SUPABASE (même projet que l'app boutique, tables dédiées "noel_") ============
+        var SUPABASE_URL = "https://tymtdthxvvqtontlkuee.supabase.co";
+        var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR5bXRkdGh4dnZxdG9udGxrdWVlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc5Nzk0ODUsImV4cCI6MjA5MzU1NTQ4NX0.AD4v-kTaxyCfuSkmOeV8KRPDStxBn9oUvs-iDBBh6pk";
+        if (!window.supabase || !window.supabase.createClient) throw new Error("Supabase JS n'a pas été chargé.");
+        var supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+          realtime: { params: { eventsPerSecond: 5 } },
+          auth: { persistSession: false },
+        });
+        var TABLE = 'noel_commandes';
+
+const { useState, useEffect, useMemo, useCallback } = React;
+const { Plus, Minus, Check, ArrowLeft, Lock, LogOut, Printer, Search, Phone, MessageSquare, CheckCircle2, X, Edit3, RefreshCw, Package, Store, ClipboardList, AlertCircle, Loader2, Euro, Calendar, Gift } = I;
+
+// ============ CHARTE ============
+const SIMONE_GREEN = "#1F5D4F";
+const SIMONE_CREAM = "#E5DDC8";
+const NOEL_RED = "#9B2335";
+
+function SimonePainIcon({ className, style }) {
+  return React.createElement('svg', { viewBox: '0 0 200 110', xmlns: 'http://www.w3.org/2000/svg', className: className || '', style: style || {} },
+    React.createElement('g', { transform: 'translate(0,110) scale(0.1,-0.1)', fill: 'currentColor', stroke: 'none' },
+      React.createElement('path', { d: 'M751 850 c-59 -27 -126 -81 -330 -264 -40 -36 -37 -30 41 87 91 136 88 141 -50 77 -232 -108 -407 -394 -316 -517 54 -72 -7 -68 914 -65 909 4 867 1 914 65 88 120 -80 403 -307 518 -37 20 -127 41 -127 31 0 -5 76 -147 122 -230 29 -52 12 -37 -122 107 -201 217 -270 249 -359 168 -29 -27 -85 -140 -102 -208 -7 -27 -15 -49 -18 -49 -3 0 -17 35 -29 78 -31 103 -69 171 -111 199 -41 28 -63 28 -120 3z' })
+    )
+  );
+}
+const SIMONE_PAIN_HTML = '<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:42px; height:23px; vertical-align:middle;"><g transform="translate(0,110) scale(0.1,-0.1)" fill="#000" stroke="none"><path d="M751 850 c-59 -27 -126 -81 -330 -264 -40 -36 -37 -30 41 87 91 136 88 141 -50 77 -232 -108 -407 -394 -316 -517 54 -72 -7 -68 914 -65 909 4 867 1 914 65 88 120 -80 403 -307 518 -37 20 -127 41 -127 31 0 -5 76 -147 122 -230 29 -52 12 -37 -122 107 -201 217 -270 249 -359 168 -29 -27 -85 -140 -102 -208 -7 -27 -15 -49 -18 -49 -3 0 -17 35 -29 78 -31 103 -69 171 -111 199 -41 28 -63 28 -120 3z"/></g></svg>';
+
+// ============ CARTE DE NOËL (prix TTC) ============
+// SKU jamais réutilisés : pour retirer un produit, passer actif: false
+const PRODUCTS = [
+  { sku: "NC001", name: "Bûche roulée coco",       detail: "6 pers.", cat: "Bûches",          price: 30, actif: true },
+  { sku: "NC002", name: "Bûche roulée chocolat",   detail: "6 pers.", cat: "Bûches",          price: 30, actif: true },
+  { sku: "NC003", name: "Bûche Traîneau",          detail: "8 pers.", cat: "Bûches",          price: 48, actif: true },
+  { sku: "NC004", name: "Bûche Sapin",             detail: "6 pers.", cat: "Bûches",          price: 42, actif: true },
+  { sku: "NC005", name: "Bûche Casse-Noisette",    detail: "6 pers.", cat: "Bûches",          price: 42, actif: true },
+  { sku: "NC006", name: "Bûche Dakatine",          detail: "6 pers.", cat: "Bûches",          price: 42, actif: true },
+  { sku: "NC007", name: "Sachet de truffes",       detail: "150 g",   cat: "Douceurs",        price: 55, actif: true },
+  { sku: "NC008", name: "Pain d'épice",            detail: "",        cat: "Douceurs",        price: 15, actif: true },
+  { sku: "NC009", name: "Plateau salé",            detail: "",        cat: "Plateaux",        price: 15, actif: true },
+  { sku: "NC010", name: "Plateau sucré",           detail: "",        cat: "Plateaux",        price: 15, actif: true },
+  { sku: "NC011", name: "Galette frangipane",      detail: "",        cat: "Galettes & Rois", price: 25, actif: true },
+  { sku: "NC012", name: "Galette pomme",           detail: "",        cat: "Galettes & Rois", price: 22, actif: true },
+  { sku: "NC013", name: "Brioche des rois",        detail: "",        cat: "Galettes & Rois", price: 11, actif: true },
+];
+const CATS = ["Bûches", "Douceurs", "Plateaux", "Galettes & Rois"];
+const PRODUCT_BY_SKU = Object.fromEntries(PRODUCTS.map(p => [p.sku, p]));
+
+// ============ BOUTIQUES (séries de numéros définies dans Supabase) ============
+const STORES = [
+  { name: "SALINE",    label: "SIMONE Saline-les-Bains", pin: "1409", serie: "1001", color: "#1F5D4F" },
+  { name: "PORT",      label: "SIMONE Le Port",          pin: "5012", serie: "2001", color: "#9B2335" },
+  { name: "SAVANNA",   label: "SIMONE Savanna",          pin: "5506", serie: "3001", color: "#B7791F" },
+  { name: "SAINT LEU", label: "SIMONE Saint-Leu",        pin: "8461", serie: "4001", color: "#2B5797" },
+];
+const STORE_BY_NAME = Object.fromEntries(STORES.map(s => [s.name, s]));
+const CHEF_PIN = "2824";
+
+// ============ DATES DE RETRAIT ============
+const DEFAULT_DATE = "2026-12-24";
+const QUICK_DATES = [
+  { value: "2026-12-24", label: "Jeu. 24 déc." },
+  { value: "2026-12-31", label: "Jeu. 31 déc." },
+];
+const MONTHS_FR = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const DAYS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+function formatDate(iso) {
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  return `${DAYS_FR[dt.getDay()]} ${d} ${MONTHS_FR[m - 1]}`;
+}
+function formatDateShort(iso) {
+  if (!iso) return '';
+  const [, m, d] = iso.split('-').map(Number);
+  return `${d} ${MONTHS_FR[m - 1].slice(0, 4)}.`;
+}
+
+// ============ UTILITAIRES ============
+function euro(n) { return (Number(n) || 0).toFixed(2).replace('.', ',') + ' €'; }
+function escapeHTML(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function computeTotal(items) {
+  return Math.round(Object.entries(items || {}).reduce((s, [sku, q]) => s + (PRODUCT_BY_SKU[sku]?.price || 0) * q, 0) * 100) / 100;
+}
+function countUnits(items) { return Object.values(items || {}).reduce((s, q) => s + (Number(q) || 0), 0); }
+function orderedSkus(items) { return PRODUCTS.filter(p => (items || {})[p.sku] > 0).map(p => p.sku); }
+function phoneDigits(tel) { return String(tel || '').replace(/\D/g, ''); }
+function whatsappNumber(tel) {
+  let d = phoneDigits(tel);
+  if (d.startsWith('00')) d = d.slice(2);
+  if (d.length === 10 && d.startsWith('0')) {
+    // 0692/0693/0262 → Réunion (+262), sinon métropole (+33)
+    d = (/^0(692|693|262|639)/.test(d) ? '262' : '33') + d.slice(1);
+  }
+  return d;
+}
+function storeColor(name) { return STORE_BY_NAME[name]?.color || '#444'; }
+function storeLabel(name) { return STORE_BY_NAME[name]?.label || name; }
+
+function rowToOrder(r) {
+  return {
+    id: r.id,
+    numero: r.numero,
+    boutique: r.boutique,
+    clientNom: r.client_nom,
+    clientTel: r.client_tel || '',
+    dateRetrait: r.date_retrait,
+    items: r.items || {},
+    total: Number(r.total) || 0,
+    paye: !!r.paye,
+    note: r.note || '',
+    prisPar: r.pris_par || '',
+    statut: r.statut || 'active',
+    createdAt: r.created_at,
+  };
+}
+
+function buildClientMessage(o) {
+  const lines = orderedSkus(o.items).map(sku => {
+    const p = PRODUCT_BY_SKU[sku];
+    return `• ${o.items[sku]} × ${p.name}${p.detail ? ' (' + p.detail + ')' : ''}`;
+  });
+  return [
+    `SIMONE — Votre commande de Noël n° ${o.numero}`,
+    ...lines,
+    `Total : ${euro(o.total)} — ${o.paye ? 'PAYÉE' : 'à régler au retrait'}`,
+    `Retrait : ${formatDate(o.dateRetrait)} à ${storeLabel(o.boutique)}`,
+    `Merci et joyeuses fêtes !`,
+  ].join('\n');
+}
+
+// ============ DONNÉES ============
+function useOrders() {
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  const reload = useCallback(async () => {
+    const { data, error } = await supabase.from(TABLE).select('*').order('numero', { ascending: true });
+    if (error) setError(error.message);
+    else { setError(null); setOrders((data || []).map(rowToOrder)); }
+    setLoading(false);
+  }, []);
+
+  useEffect(() => {
+    reload();
+    const ch = supabase.channel('noel-' + Math.random().toString(36).slice(2))
+      .on('postgres_changes', { event: '*', schema: 'public', table: TABLE }, () => reload())
+      .subscribe();
+    const iv = setInterval(reload, 20000);
+    const onFocus = () => reload();
+    window.addEventListener('focus', onFocus);
+    return () => { supabase.removeChannel(ch); clearInterval(iv); window.removeEventListener('focus', onFocus); };
+  }, [reload]);
+
+  return { orders, loading, error, reload };
+}
+
+async function createOrder(o) {
+  const { data, error } = await supabase.rpc('noel_creer_commande', {
+    p_boutique: o.boutique,
+    p_client_nom: o.clientNom,
+    p_client_tel: o.clientTel,
+    p_date_retrait: o.dateRetrait,
+    p_items: o.items,
+    p_total: o.total,
+    p_paye: o.paye,
+    p_note: o.note || null,
+    p_pris_par: o.prisPar || null,
+  });
+  if (error) throw new Error(error.message);
+  const row = Array.isArray(data) ? data[0] : data;
+  return rowToOrder(row);
+}
+
+async function updateOrder(id, patch) {
+  const dbPatch = { updated_at: new Date().toISOString() };
+  if ('clientNom' in patch) dbPatch.client_nom = patch.clientNom;
+  if ('clientTel' in patch) dbPatch.client_tel = patch.clientTel;
+  if ('dateRetrait' in patch) dbPatch.date_retrait = patch.dateRetrait;
+  if ('items' in patch) dbPatch.items = patch.items;
+  if ('total' in patch) dbPatch.total = patch.total;
+  if ('paye' in patch) dbPatch.paye = patch.paye;
+  if ('note' in patch) dbPatch.note = patch.note || null;
+  if ('prisPar' in patch) dbPatch.pris_par = patch.prisPar || null;
+  if ('statut' in patch) dbPatch.statut = patch.statut;
+  const { data, error } = await supabase.from(TABLE).update(dbPatch).eq('id', id).select().single();
+  if (error) throw new Error(error.message);
+  return rowToOrder(data);
+}
+
+// ============ AGRÉGATION POUR LE CHEF ============
+// agg[sku] = { total, byStore: { STORE: { qty, refs: [{numero, qty}] } } }
+function aggregate(orders) {
+  const agg = {};
+  orders.forEach(o => {
+    Object.entries(o.items || {}).forEach(([sku, q]) => {
+      q = Number(q) || 0;
+      if (q <= 0) return;
+      if (!agg[sku]) agg[sku] = { total: 0, byStore: {} };
+      agg[sku].total += q;
+      if (!agg[sku].byStore[o.boutique]) agg[sku].byStore[o.boutique] = { qty: 0, refs: [] };
+      agg[sku].byStore[o.boutique].qty += q;
+      agg[sku].byStore[o.boutique].refs.push({ numero: o.numero, qty: q });
+    });
+  });
+  Object.values(agg).forEach(a => Object.values(a.byStore).forEach(s => s.refs.sort((x, y) => x.numero - y.numero)));
+  return agg;
+}
+function refLabel(r) { return r.qty > 1 ? `${r.numero} (×${r.qty})` : `${r.numero}`; }
+
+// ============ IMPRESSION ============
+const PRINT_CSS = `
+  @page { size: A4; margin: 10mm; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: -apple-system, Helvetica, Arial, sans-serif; color: #000; font-size: 12px; margin: 0; }
+  h1 { font-family: Georgia, serif; font-size: 20px; margin: 0; }
+  .head { display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #000; padding-bottom:6px; margin-bottom:10px; }
+  .sub { font-size: 10px; color: #333; }
+  table { width:100%; border-collapse:collapse; margin-bottom:10px; border:1.5px solid #000; }
+  th { text-align:left; font-size:9px; text-transform:uppercase; letter-spacing:.5px; padding:4px 6px; border-bottom:1.5px solid #000; }
+  th.n, td.n { text-align:right; }
+  td { padding:5px 6px; border-bottom:.5px solid #bbb; vertical-align:top; }
+  td.tot { font-weight:900; font-size:15px; border-left:2px solid #000; text-align:right; }
+  tr { page-break-inside: avoid; }
+  .refs { font-size:10px; color:#333; }
+  .store { page-break-before: always; }
+  .store:first-of-type { page-break-before: auto; }
+  .banner { border:2.5px double #000; padding:6px 10px; margin:6px 0 8px; display:flex; justify-content:space-between; font-family:Georgia,serif; font-size:16px; font-weight:bold; text-transform:uppercase; }
+  .bon { border:2px solid #000; border-radius:6px; padding:8px 10px; margin-bottom:8px; page-break-inside: avoid; }
+  .bon .num { font-family:Georgia,serif; font-size:26px; font-weight:900; }
+  .box { display:inline-block; width:11px; height:11px; border:1.2px solid #000; vertical-align:middle; margin-right:6px; }
+  .pay { font-weight:bold; padding:2px 6px; border:1.5px solid #000; }
+`;
+function printHTML(title, body) {
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHTML(title)}</title><style>${PRINT_CSS}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){try{window.print();}catch(e){}},400);};<\/script></body></html>`;
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const w = window.open(url, '_blank');
+  if (!w) {
+    const a = document.createElement('a');
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+function printProduction(orders, dateLabel) {
+  const agg = aggregate(orders);
+  const skus = PRODUCTS.filter(p => agg[p.sku]).map(p => p.sku);
+  const now = new Date().toLocaleString('fr-FR');
+  const header = (t, sub) => `<div class="head"><div style="display:flex;gap:8px;align-items:center">${SIMONE_PAIN_HTML}<div><h1>${escapeHTML(t)}</h1><div class="sub">${escapeHTML(sub)}</div></div></div><div class="sub">Imprimé le ${now}</div></div>`;
+
+  let body = `<div>` + header('Production Noël — Totaux', dateLabel) +
+    `<table><thead><tr><th>Produit</th>${STORES.map(s => `<th class="n">${escapeHTML(s.name)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>` +
+    skus.map(sku => {
+      const p = PRODUCT_BY_SKU[sku]; const a = agg[sku];
+      return `<tr><td><strong>${escapeHTML(p.name)}</strong>${p.detail ? ' <span class="sub">' + escapeHTML(p.detail) + '</span>' : ''}</td>${STORES.map(s => `<td class="n">${a.byStore[s.name]?.qty || '—'}</td>`).join('')}<td class="tot">${a.total}</td></tr>`;
+    }).join('') + `</tbody></table></div>`;
+
+  STORES.forEach(s => {
+    const storeSkus = skus.filter(sku => agg[sku].byStore[s.name]);
+    if (storeSkus.length === 0) return;
+    const units = storeSkus.reduce((n, sku) => n + agg[sku].byStore[s.name].qty, 0);
+    const nbOrders = orders.filter(o => o.boutique === s.name).length;
+    body += `<div class="store">` + header(`Préparation — ${s.label}`, dateLabel) +
+      `<div class="banner"><span>${escapeHTML(s.name)}</span><span>${nbOrders} commande${nbOrders > 1 ? 's' : ''} · ${units} u.</span></div>` +
+      `<table><thead><tr><th style="width:22px"></th><th>Produit</th><th class="n" style="width:50px">Qté</th><th>N° de commande</th></tr></thead><tbody>` +
+      storeSkus.map(sku => {
+        const p = PRODUCT_BY_SKU[sku]; const b = agg[sku].byStore[s.name];
+        return `<tr><td><span class="box"></span></td><td><strong>${escapeHTML(p.name)}</strong>${p.detail ? ' <span class="sub">' + escapeHTML(p.detail) + '</span>' : ''}</td><td class="tot">${b.qty}</td><td class="refs">${b.refs.map(refLabel).join(' · ')}</td></tr>`;
+      }).join('') + `</tbody></table></div>`;
+  });
+  printHTML('Production Noël', body);
+}
+
+function bonHTML(o) {
+  return `<div class="bon">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div><div class="num">N° ${o.numero}</div><div class="sub">${escapeHTML(storeLabel(o.boutique))} · retrait ${escapeHTML(formatDate(o.dateRetrait))}</div></div>
+      <div style="text-align:right"><div style="font-size:14px;font-weight:bold">${escapeHTML(o.clientNom)}</div><div>${escapeHTML(o.clientTel)}</div></div>
+    </div>
+    ${o.note ? `<div style="margin-top:6px;padding:4px 6px;border:1.5px solid #000;font-weight:bold">Note : ${escapeHTML(o.note)}</div>` : ''}
+    <div style="margin-top:6px">${orderedSkus(o.items).map(sku => { const p = PRODUCT_BY_SKU[sku]; return `<div style="padding:2px 0"><span class="box"></span><strong>${o.items[sku]} ×</strong> ${escapeHTML(p.name)}${p.detail ? ' (' + escapeHTML(p.detail) + ')' : ''}</div>`; }).join('')}</div>
+    <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center">
+      <span>Total <strong>${euro(o.total)}</strong></span>
+      <span class="pay">${o.paye ? '✓ PAYÉE' : 'À ENCAISSER ' + euro(o.total)}</span>
+    </div>
+  </div>`;
+}
+
+function printBons(orders, title) {
+  let body = '';
+  STORES.forEach((s, idx) => {
+    const list = orders.filter(o => o.boutique === s.name).sort((a, b) => a.numero - b.numero);
+    if (list.length === 0) return;
+    body += `<div class="${body ? 'store' : ''}"><div class="head"><div style="display:flex;gap:8px;align-items:center">${SIMONE_PAIN_HTML}<div><h1>Bons de commande — ${escapeHTML(s.name)}</h1><div class="sub">${escapeHTML(title)} · ${list.length} commande${list.length > 1 ? 's' : ''}</div></div></div></div>${list.map(bonHTML).join('')}</div>`;
+  });
+  if (!body) { alert('Aucune commande à imprimer.'); return; }
+  printHTML('Bons de commande Noël', body);
+}
+
+// ============ APP ============
+function App() {
+  const [role, setRole] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('noel_role') || 'null'); } catch (e) { return null; }
+  });
+  const login = (r) => { setRole(r); try { localStorage.setItem('noel_role', JSON.stringify(r)); } catch (e) {} };
+  const logout = () => { setRole(null); try { localStorage.removeItem('noel_role'); } catch (e) {} };
+
+  if (!role) return <LoginScreen onLogin={login} />;
+  if (role === 'chef') return <ChefView onLogout={logout} />;
+  if (!STORE_BY_NAME[role]) return <LoginScreen onLogin={login} />;
+  return <StoreView storeName={role} onLogout={logout} />;
+}
+
+// ============ CONNEXION ============
+function LoginScreen({ onLogin }) {
+  const [target, setTarget] = useState(null);
+  const [pin, setPin] = useState('');
+  const [error, setError] = useState(false);
+
+  const press = (d) => {
+    if (pin.length >= 4) return;
+    const np = pin + d;
+    setPin(np); setError(false);
+    if (np.length === 4) {
+      const expected = target === 'chef' ? CHEF_PIN : STORE_BY_NAME[target]?.pin;
+      if (np === expected) onLogin(target);
+      else { setError(true); setTimeout(() => { setPin(''); setError(false); }, 800); }
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: SIMONE_GREEN }}>
+      <div className="max-w-md w-full">
+        <div className="text-center mb-6">
+          <SimonePainIcon className="w-28 h-16 mx-auto mb-3" style={{ color: SIMONE_CREAM }} />
+          <div className="font-serif font-bold text-5xl" style={{ color: SIMONE_CREAM, letterSpacing: '0.05em' }}>SIMONE</div>
+          <div className="mt-2 inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-bold" style={{ background: NOEL_RED, color: '#fff' }}>
+            <Gift className="w-4 h-4" /> Commandes de Noël
+          </div>
+        </div>
+
+        {!target ? (
+          <div className="bg-white rounded-2xl shadow-2xl p-5" style={{ borderTop: '4px solid ' + NOEL_RED }}>
+            <div className="text-xs uppercase tracking-widest text-stone-400 mb-3 text-center">Votre boutique</div>
+            <div className="grid grid-cols-2 gap-3 mb-5">
+              {STORES.map(s => (
+                <button key={s.name} onClick={() => { setTarget(s.name); setPin(''); }}
+                  className="p-4 rounded-xl border-2 active:scale-95 transition-all text-left"
+                  style={{ background: '#FAF6EC', borderColor: s.color }}>
+                  <div className="font-bold" style={{ color: s.color }}>{s.name}</div>
+                  <div className="text-xs text-stone-500">N° {s.serie}…</div>
+                </button>
+              ))}
+            </div>
+            <button onClick={() => { setTarget('chef'); setPin(''); }}
+              className="w-full flex items-center justify-center gap-2 p-4 rounded-xl font-bold active:scale-95"
+              style={{ background: SIMONE_GREEN, color: SIMONE_CREAM }}>
+              <Package className="w-5 h-5" /> Espace Chef — Production
+            </button>
+          </div>
+        ) : (
+          <div className="bg-white rounded-2xl shadow-2xl p-5" style={{ borderTop: '4px solid ' + NOEL_RED }}>
+            <button onClick={() => setTarget(null)} className="flex items-center gap-2 text-stone-500 mb-4"><ArrowLeft className="w-4 h-4" /> Retour</button>
+            <div className="text-center mb-4">
+              <div className="font-serif text-2xl font-bold" style={{ color: SIMONE_GREEN }}>{target === 'chef' ? 'Espace Chef' : target}</div>
+              <div className="text-sm text-stone-500">Code à 4 chiffres</div>
+            </div>
+            <div className="flex justify-center gap-3 mb-5">
+              {[0, 1, 2, 3].map(i => (
+                <div key={i} className="w-12 h-12 rounded-xl border-2 flex items-center justify-center text-xl font-bold"
+                  style={{ borderColor: error ? '#dc2626' : pin.length > i ? SIMONE_GREEN : '#e7e5e4', background: error ? '#fef2f2' : '#FAF6EC', color: SIMONE_GREEN }}>
+                  {pin[i] ? '●' : ''}
+                </div>
+              ))}
+            </div>
+            {error && <div className="text-center text-red-600 text-sm mb-3 font-medium">Code incorrect</div>}
+            <div className="grid grid-cols-3 gap-2">
+              {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map(d => (
+                <button key={d} onClick={() => press(d)} className="h-16 rounded-xl text-2xl font-bold active:scale-95" style={{ background: '#FAF6EC', color: SIMONE_GREEN }}>{d}</button>
+              ))}
+              <div></div>
+              <button onClick={() => press('0')} className="h-16 rounded-xl text-2xl font-bold active:scale-95" style={{ background: '#FAF6EC', color: SIMONE_GREEN }}>0</button>
+              <button onClick={() => { setPin(pin.slice(0, -1)); setError(false); }} className="h-16 rounded-xl bg-stone-100 flex items-center justify-center active:scale-95"><ArrowLeft className="w-5 h-5" /></button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ============ EN-TÊTE ============
+function Header({ title, subtitle, color, onLogout, children }) {
+  return (
+    <header className="sticky top-0 z-40 shadow-md" style={{ background: color || SIMONE_GREEN, color: SIMONE_CREAM }}>
+      <div className="max-w-3xl mx-auto px-3 pt-3 pb-2">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <button onClick={onLogout} className="p-2 -ml-1 rounded-lg active:opacity-70" title="Quitter"><LogOut className="w-5 h-5" /></button>
+          <div className="text-center min-w-0">
+            <div className="text-[10px] uppercase tracking-widest opacity-80 flex items-center justify-center gap-1"><Gift className="w-3 h-3" /> Noël SIMONE</div>
+            <div className="font-serif font-bold text-lg truncate">{title}</div>
+            {subtitle && <div className="text-[11px] opacity-80">{subtitle}</div>}
+          </div>
+          <SimonePainIcon className="w-9 h-5" style={{ color: SIMONE_CREAM }} />
+        </div>
+        {children}
+      </div>
+    </header>
+  );
+}
+
+function Tabs({ tabs, active, onChange }) {
+  return (
+    <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'rgba(229,221,200,0.15)' }}>
+      {tabs.map(t => (
+        <button key={t.id} onClick={() => onChange(t.id)}
+          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-sm font-bold transition-all"
+          style={active === t.id ? { background: SIMONE_CREAM, color: SIMONE_GREEN } : { color: SIMONE_CREAM }}>
+          {t.icon}{t.label}
+          {t.badge > 0 && <span className="ml-1 px-1.5 rounded-full text-[11px]" style={{ background: NOEL_RED, color: '#fff' }}>{t.badge}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ============ VUE BOUTIQUE ============
+function StoreView({ storeName, onLogout }) {
+  const store = STORE_BY_NAME[storeName];
+  const { orders, loading, error, reload } = useOrders();
+  const [tab, setTab] = useState('new');
+  const [editing, setEditing] = useState(null);
+  const [confirmed, setConfirmed] = useState(null);
+  const [formKey, setFormKey] = useState(0);
+
+  const mine = orders.filter(o => o.boutique === storeName);
+  const toCollect = mine.filter(o => o.statut === 'active').length;
+
+  const afterSave = (o) => { setEditing(null); setConfirmed(o); reload(); };
+
+  return (
+    <div className="min-h-screen" style={{ background: '#FAF6EC' }}>
+      <Header title={store.label} subtitle={`Série n° ${store.serie}…`} color={store.color} onLogout={onLogout}>
+        <Tabs active={tab} onChange={(t) => { setTab(t); setConfirmed(null); setEditing(null); }} tabs={[
+          { id: 'new', label: 'Nouvelle', icon: <Plus className="w-4 h-4" /> },
+          { id: 'list', label: 'Commandes', icon: <ClipboardList className="w-4 h-4" />, badge: toCollect },
+        ]} />
+      </Header>
+
+      {error && <ErrorBanner message={error} />}
+
+      {confirmed ? (
+        <Confirmation order={confirmed} onNew={() => { setConfirmed(null); setTab('new'); setFormKey(k => k + 1); }} onList={() => { setConfirmed(null); setTab('list'); }} />
+      ) : editing ? (
+        <OrderForm key={'edit-' + editing.id} storeName={storeName} existing={editing} onSaved={afterSave} onCancel={() => setEditing(null)} />
+      ) : tab === 'new' ? (
+        <OrderForm key={'new-' + formKey} storeName={storeName} onSaved={afterSave} />
+      ) : (
+        <OrdersList orders={mine} loading={loading} onEdit={setEditing} onChanged={reload} />
+      )}
+    </div>
+  );
+}
+
+function ErrorBanner({ message }) {
+  return (
+    <div className="max-w-3xl mx-auto mt-3 mx-3 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm flex gap-2">
+      <AlertCircle className="w-5 h-5 flex-shrink-0" />
+      <div><strong>Problème de connexion à la base.</strong> {message}<br />Vérifiez le réseau, ou que le script SQL a bien été exécuté dans Supabase.</div>
+    </div>
+  );
+}
+
+// ============ FORMULAIRE DE COMMANDE ============
+function OrderForm({ storeName, existing, onSaved, onCancel }) {
+  const [items, setItems] = useState(existing?.items || {});
+  const [clientNom, setClientNom] = useState(existing?.clientNom || '');
+  const [clientTel, setClientTel] = useState(existing?.clientTel || '');
+  const [dateRetrait, setDateRetrait] = useState(existing?.dateRetrait || DEFAULT_DATE);
+  const [otherDate, setOtherDate] = useState(() => !!existing && !QUICK_DATES.some(d => d.value === existing.dateRetrait));
+  const [paye, setPaye] = useState(existing ? existing.paye : null);
+  const [note, setNote] = useState(existing?.note || '');
+  const [prisPar, setPrisPar] = useState(existing?.prisPar || '');
+  const [saving, setSaving] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [saveError, setSaveError] = useState(null);
+
+  const total = computeTotal(items);
+  const units = countUnits(items);
+
+  const setQty = (sku, q) => {
+    const n = { ...items };
+    if (q <= 0) delete n[sku]; else n[sku] = q;
+    setItems(n);
+    if (errors.items) setErrors({ ...errors, items: null });
+  };
+
+  const validate = () => {
+    const e = {};
+    if (units === 0) e.items = 'Ajoutez au moins un produit';
+    if (!clientNom.trim()) e.clientNom = 'Nom obligatoire';
+    if (phoneDigits(clientTel).length < 6) e.clientTel = 'Téléphone obligatoire';
+    if (!dateRetrait) e.dateRetrait = 'Date obligatoire';
+    if (paye === null) e.paye = 'Indiquez si la commande est payée';
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const submit = async () => {
+    if (!validate()) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    setSaving(true); setSaveError(null);
+    const payload = {
+      boutique: storeName,
+      clientNom: clientNom.trim(),
+      clientTel: clientTel.trim(),
+      dateRetrait,
+      items,
+      total,
+      paye: !!paye,
+      note: note.trim(),
+      prisPar: prisPar.trim().toUpperCase(),
+    };
+    try {
+      const saved = existing ? await updateOrder(existing.id, payload) : await createOrder(payload);
+      onSaved(saved);
+    } catch (err) {
+      setSaveError(err.message || String(err));
+    }
+    setSaving(false);
+  };
+
+  const inputCls = (bad) => `w-full px-4 py-3 bg-white border-2 rounded-xl outline-none focus:border-amber-500 ${bad ? 'border-red-400' : 'border-stone-200'}`;
+
+  return (
+    <div className="max-w-3xl mx-auto px-3 pt-4 pb-40">
+      {existing && (
+        <div className="mb-3 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm flex items-center justify-between gap-2">
+          <span>Modification de la commande <strong>n° {existing.numero}</strong></span>
+          <button onClick={onCancel} className="px-3 py-1.5 rounded-lg bg-white border border-amber-300 font-medium">Annuler</button>
+        </div>
+      )}
+
+      {/* PRODUITS */}
+      <section className={`bg-white rounded-2xl border-2 p-3 mb-4 ${errors.items ? 'border-red-300' : 'border-stone-200'}`}>
+        {errors.items && <div className="text-sm text-red-600 font-medium mb-2 px-1">{errors.items}</div>}
+        {CATS.map(cat => {
+          const list = PRODUCTS.filter(p => p.cat === cat && (p.actif || items[p.sku]));
+          if (list.length === 0) return null;
+          return (
+            <div key={cat} className="mb-2">
+              <div className="text-[11px] uppercase tracking-widest font-bold px-1 pt-2 pb-1" style={{ color: NOEL_RED }}>{cat}</div>
+              <div className="divide-y divide-stone-100">
+                {list.map(p => {
+                  const q = items[p.sku] || 0;
+                  return (
+                    <div key={p.sku} className={`flex items-center gap-2 py-2 px-1 rounded-lg ${q > 0 ? 'bg-amber-50' : ''}`}>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-bold text-stone-800 text-[15px] leading-tight">{p.name}</div>
+                        <div className="text-xs text-stone-500">{p.detail ? p.detail + ' · ' : ''}{euro(p.price)}</div>
+                      </div>
+                      <button onClick={() => setQty(p.sku, q - 1)} disabled={q === 0}
+                        className="w-11 h-11 rounded-xl bg-stone-100 flex items-center justify-center disabled:opacity-30 active:scale-90">
+                        <Minus className="w-5 h-5" />
+                      </button>
+                      <div className={`w-9 text-center text-xl font-bold ${q > 0 ? 'text-amber-900' : 'text-stone-300'}`}>{q}</div>
+                      <button onClick={() => setQty(p.sku, q + 1)}
+                        className="w-11 h-11 rounded-xl flex items-center justify-center active:scale-90 shadow-sm"
+                        style={{ background: SIMONE_GREEN, color: SIMONE_CREAM }}>
+                        <Plus className="w-5 h-5" />
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+      {/* CLIENT */}
+      <section className="bg-white rounded-2xl border-2 border-stone-200 p-4 mb-4 space-y-3">
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Nom du client *</label>
+          <input type="text" value={clientNom} autoComplete="off" autoCapitalize="words"
+            onChange={e => { setClientNom(e.target.value); if (errors.clientNom) setErrors({ ...errors, clientNom: null }); }}
+            placeholder="Nom et prénom" className={inputCls(errors.clientNom)} />
+          {errors.clientNom && <div className="text-xs text-red-600 mt-1">{errors.clientNom}</div>}
+        </div>
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Téléphone *</label>
+          <input type="tel" inputMode="tel" value={clientTel} autoComplete="off"
+            onChange={e => { setClientTel(e.target.value); if (errors.clientTel) setErrors({ ...errors, clientTel: null }); }}
+            placeholder="0692 12 34 56" className={inputCls(errors.clientTel)} />
+          {errors.clientTel && <div className="text-xs text-red-600 mt-1">{errors.clientTel}</div>}
+        </div>
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Retrait</label>
+          <div className="flex gap-2 flex-wrap">
+            {QUICK_DATES.map(d => (
+              <button key={d.value} onClick={() => { setDateRetrait(d.value); setOtherDate(false); }}
+                className="px-4 py-2.5 rounded-xl border-2 font-bold text-sm"
+                style={!otherDate && dateRetrait === d.value ? { background: SIMONE_GREEN, color: SIMONE_CREAM, borderColor: SIMONE_GREEN } : { borderColor: '#e7e5e4', color: '#57534e' }}>
+                {d.label}
+              </button>
+            ))}
+            <button onClick={() => setOtherDate(true)}
+              className="px-4 py-2.5 rounded-xl border-2 font-bold text-sm"
+              style={otherDate ? { background: SIMONE_GREEN, color: SIMONE_CREAM, borderColor: SIMONE_GREEN } : { borderColor: '#e7e5e4', color: '#57534e' }}>
+              Autre date
+            </button>
+          </div>
+          {otherDate && (
+            <input type="date" value={dateRetrait} min="2026-12-01" max="2027-01-31" onChange={e => setDateRetrait(e.target.value)}
+              className={inputCls(errors.dateRetrait) + ' mt-2'} />
+          )}
+          <div className="text-xs text-stone-500 mt-1">{formatDate(dateRetrait)}</div>
+        </div>
+      </section>
+
+      {/* PAIEMENT */}
+      <section className={`bg-white rounded-2xl border-2 p-4 mb-4 ${errors.paye ? 'border-red-300' : 'border-stone-200'}`}>
+        <div className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">Paiement *</div>
+        <div className="grid grid-cols-2 gap-2">
+          <button onClick={() => { setPaye(true); setErrors({ ...errors, paye: null }); }}
+            className={`py-4 rounded-xl border-2 font-bold flex items-center justify-center gap-2 ${paye === true ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-stone-200 text-stone-600'}`}>
+            <CheckCircle2 className="w-5 h-5" /> Payée
+          </button>
+          <button onClick={() => { setPaye(false); setErrors({ ...errors, paye: null }); }}
+            className={`py-4 rounded-xl border-2 font-bold flex items-center justify-center gap-2 ${paye === false ? 'bg-red-600 border-red-600 text-white' : 'border-stone-200 text-stone-600'}`}>
+            <Euro className="w-5 h-5" /> Non payée
+          </button>
+        </div>
+        {errors.paye && <div className="text-xs text-red-600 mt-2">{errors.paye}</div>}
+      </section>
+
+      {/* OPTIONS */}
+      <section className="bg-white rounded-2xl border-2 border-stone-200 p-4 mb-4 space-y-3">
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Note (facultatif)</label>
+          <textarea value={note} onChange={e => setNote(e.target.value)} rows={2} placeholder="Ex. inscription, allergie…" className={inputCls(false) + ' resize-none'} />
+        </div>
+        <div>
+          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Prise par (initiales, facultatif)</label>
+          <input type="text" value={prisPar} maxLength={5} onChange={e => setPrisPar(e.target.value.toUpperCase())} placeholder="Ex. MD" className={inputCls(false) + ' uppercase tracking-widest'} />
+        </div>
+      </section>
+
+      {saveError && (
+        <div className="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm">
+          <strong>Commande NON enregistrée :</strong> {saveError}
+        </div>
+      )}
+
+      {/* PIED DE PAGE */}
+      <footer className="fixed bottom-0 left-0 right-0 bg-white border-t-2 border-stone-200 shadow-2xl z-40 safe-bottom">
+        <div className="max-w-3xl mx-auto px-3 pt-3 flex items-center gap-3">
+          <div className="flex-1">
+            <div className="text-[10px] uppercase tracking-widest text-stone-400">{units} article{units > 1 ? 's' : ''}</div>
+            <div className="font-serif text-2xl font-bold text-stone-800">{euro(total)}</div>
+          </div>
+          <button onClick={submit} disabled={saving}
+            className="flex items-center gap-2 px-6 py-4 rounded-xl font-bold text-lg shadow-md active:scale-95 disabled:opacity-60"
+            style={{ background: NOEL_RED, color: '#fff' }}>
+            {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Check className="w-5 h-5" />}
+            {existing ? 'Enregistrer' : 'Valider'}
+          </button>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+// ============ CONFIRMATION ============
+function Confirmation({ order, onNew, onList }) {
+  const msg = buildClientMessage(order);
+  const tel = phoneDigits(order.clientTel);
+  const smsHref = `sms:${tel}?&body=${encodeURIComponent(msg)}`;
+  const waHref = `https://wa.me/${whatsappNumber(order.clientTel)}?text=${encodeURIComponent(msg)}`;
+  return (
+    <div className="max-w-3xl mx-auto px-3 pt-6 pb-10">
+      <div className="bg-white rounded-2xl border-2 shadow-lg p-6 text-center" style={{ borderColor: storeColor(order.boutique) }}>
+        <CheckCircle2 className="w-12 h-12 mx-auto text-emerald-600 mb-2" />
+        <div className="text-sm uppercase tracking-widest text-stone-500">Commande enregistrée</div>
+        <div className="font-serif font-black my-2" style={{ fontSize: '64px', lineHeight: 1, color: storeColor(order.boutique) }}>N° {order.numero}</div>
+        <div className="text-lg font-bold text-stone-800">{order.clientNom}</div>
+        <div className="text-stone-500 mb-4">Retrait {formatDate(order.dateRetrait)}</div>
+        <div className="text-left bg-stone-50 rounded-xl p-3 mb-3 space-y-1">
+          {orderedSkus(order.items).map(sku => (
+            <div key={sku} className="flex justify-between text-sm">
+              <span><strong>{order.items[sku]} ×</strong> {PRODUCT_BY_SKU[sku].name}</span>
+              <span className="text-stone-500">{euro(order.items[sku] * PRODUCT_BY_SKU[sku].price)}</span>
+            </div>
+          ))}
+          <div className="flex justify-between pt-2 border-t border-stone-200 font-bold">
+            <span>Total</span><span>{euro(order.total)}</span>
+          </div>
+        </div>
+        <div className={`inline-block px-3 py-1.5 rounded-lg font-bold text-sm mb-5 ${order.paye ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
+          {order.paye ? '✓ Payée' : 'À encaisser au retrait'}
+        </div>
+        <div className="grid grid-cols-2 gap-2 mb-3">
+          <a href={smsHref} className="py-3 rounded-xl font-bold bg-stone-800 text-white flex items-center justify-center gap-2"><MessageSquare className="w-4 h-4" /> SMS</a>
+          <a href={waHref} target="_blank" rel="noopener" className="py-3 rounded-xl font-bold text-white flex items-center justify-center gap-2" style={{ background: '#25D366' }}><MessageSquare className="w-4 h-4" /> WhatsApp</a>
+        </div>
+        <div className="text-xs text-stone-400 mb-5">Envoie le récapitulatif au client, avec son numéro de commande.</div>
+        <div className="grid grid-cols-2 gap-2">
+          <button onClick={onList} className="py-3 rounded-xl font-bold border-2 border-stone-300 text-stone-700">Voir les commandes</button>
+          <button onClick={onNew} className="py-3 rounded-xl font-bold flex items-center justify-center gap-2" style={{ background: SIMONE_GREEN, color: SIMONE_CREAM }}><Plus className="w-4 h-4" /> Nouvelle</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ============ LISTE DES COMMANDES ============
+function OrdersList({ orders, loading, onEdit, onChanged, showStore }) {
+  const [q, setQ] = useState('');
+  const [filter, setFilter] = useState('active');
+  const [busy, setBusy] = useState(null);
+  const [confirmCancel, setConfirmCancel] = useState(null);
+
+  const counts = {
+    active: orders.filter(o => o.statut === 'active').length,
+    retiree: orders.filter(o => o.statut === 'retiree').length,
+    annulee: orders.filter(o => o.statut === 'annulee').length,
+    impaye: orders.filter(o => o.statut === 'active' && !o.paye).length,
+  };
+
+  const needle = q.trim().toLowerCase();
+  const list = orders
+    .filter(o => filter === 'all' ? true : filter === 'impaye' ? (o.statut === 'active' && !o.paye) : o.statut === filter)
+    .filter(o => !needle || String(o.numero).includes(needle) || o.clientNom.toLowerCase().includes(needle) || phoneDigits(o.clientTel).includes(needle.replace(/\D/g, '') || '§'))
+    .sort((a, b) => b.numero - a.numero);
+
+  const act = async (o, patch) => {
+    setBusy(o.id);
+    try { await updateOrder(o.id, patch); await onChanged(); } catch (e) { alert('Erreur : ' + e.message); }
+    setBusy(null);
+  };
+
+  const filters = [
+    { id: 'active', label: 'À retirer', n: counts.active },
+    { id: 'impaye', label: 'Non payées', n: counts.impaye },
+    { id: 'retiree', label: 'Retirées', n: counts.retiree },
+    { id: 'annulee', label: 'Annulées', n: counts.annulee },
+    { id: 'all', label: 'Toutes', n: orders.length },
+  ];
+
+  return (
+    <div className="max-w-3xl mx-auto px-3 pt-4 pb-16">
+      <div className="relative mb-3">
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
+        <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="N°, nom ou téléphone…"
+          className="w-full pl-11 pr-4 py-3 bg-white border-2 border-stone-200 rounded-xl outline-none focus:border-amber-500" />
+      </div>
+      <div className="flex gap-2 overflow-x-auto pb-2 mb-2 -mx-3 px-3">
+        {filters.map(f => (
+          <button key={f.id} onClick={() => setFilter(f.id)}
+            className={`px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap ${filter === f.id ? 'bg-stone-800 text-amber-50' : 'bg-white border border-stone-200 text-stone-600'}`}>
+            {f.label} <span className="opacity-70">{f.n}</span>
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <div className="py-20 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-stone-500" /></div>
+      ) : list.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-stone-200 p-10 text-center text-stone-500">Aucune commande.</div>
+      ) : (
+        <div className="space-y-3">
+          {list.map(o => (
+            <div key={o.id} className={`bg-white rounded-2xl border-2 overflow-hidden ${o.statut === 'annulee' ? 'opacity-50' : ''}`}
+              style={{ borderColor: o.statut === 'active' ? storeColor(o.boutique) : '#e7e5e4' }}>
+              <div className="p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-serif font-black text-3xl" style={{ color: storeColor(o.boutique) }}>{o.numero}</span>
+                      {showStore && <span className="px-2 py-0.5 rounded text-[10px] font-bold text-white" style={{ background: storeColor(o.boutique) }}>{o.boutique}</span>}
+                      {o.statut === 'retiree' && <span className="px-2 py-0.5 rounded bg-stone-200 text-stone-700 text-[10px] font-bold">RETIRÉE</span>}
+                      {o.statut === 'annulee' && <span className="px-2 py-0.5 rounded bg-red-100 text-red-700 text-[10px] font-bold">ANNULÉE</span>}
+                    </div>
+                    <div className="font-bold text-stone-800 text-lg leading-tight">{o.clientNom}</div>
+                    {o.clientTel && <a href={`tel:${phoneDigits(o.clientTel)}`} className="text-sm text-stone-500 flex items-center gap-1"><Phone className="w-3 h-3" /> {o.clientTel}</a>}
+                  </div>
+                  <div className="text-right flex-shrink-0">
+                    <div className="font-serif text-xl font-bold">{euro(o.total)}</div>
+                    <div className={`text-xs font-bold ${o.paye ? 'text-emerald-700' : 'text-red-600'}`}>{o.paye ? '✓ Payée' : 'Non payée'}</div>
+                    <div className="text-xs text-stone-500 mt-1 flex items-center justify-end gap-1"><Calendar className="w-3 h-3" />{formatDateShort(o.dateRetrait)}</div>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-1.5 mt-3">
+                  {orderedSkus(o.items).map(sku => (
+                    <span key={sku} className="text-xs bg-stone-100 px-2 py-1 rounded-lg"><strong>{o.items[sku]}×</strong> {PRODUCT_BY_SKU[sku].name}</span>
+                  ))}
+                </div>
+                {o.note && <div className="mt-2 text-sm p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 flex gap-1.5"><MessageSquare className="w-4 h-4 flex-shrink-0 mt-0.5" />{o.note}</div>}
+                {o.prisPar && <div className="mt-1 text-[11px] text-stone-400">Prise par {o.prisPar}</div>}
+              </div>
+              {o.statut !== 'annulee' && (
+                <div className="grid grid-cols-4 border-t border-stone-100 text-xs font-bold">
+                  <button disabled={busy === o.id} onClick={() => act(o, { paye: !o.paye })}
+                    className={`py-3 flex flex-col items-center gap-1 ${o.paye ? 'text-stone-500' : 'text-emerald-700 bg-emerald-50'}`}>
+                    <Euro className="w-4 h-4" />{o.paye ? 'Non payée' : 'Encaisser'}
+                  </button>
+                  <button disabled={busy === o.id} onClick={() => act(o, { statut: o.statut === 'retiree' ? 'active' : 'retiree' })}
+                    className={`py-3 flex flex-col items-center gap-1 border-l border-stone-100 ${o.statut === 'retiree' ? 'text-stone-500' : 'text-stone-800'}`}>
+                    <CheckCircle2 className="w-4 h-4" />{o.statut === 'retiree' ? 'Pas retirée' : 'Retirée'}
+                  </button>
+                  <button onClick={() => onEdit(o)} className="py-3 flex flex-col items-center gap-1 border-l border-stone-100 text-amber-800">
+                    <Edit3 className="w-4 h-4" />Modifier
+                  </button>
+                  <button onClick={() => setConfirmCancel(o)} className="py-3 flex flex-col items-center gap-1 border-l border-stone-100 text-red-600">
+                    <X className="w-4 h-4" />Annuler
+                  </button>
+                </div>
+              )}
+              {o.statut === 'annulee' && (
+                <button disabled={busy === o.id} onClick={() => act(o, { statut: 'active' })} className="w-full py-3 border-t border-stone-100 text-xs font-bold text-stone-700">
+                  Rétablir la commande
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {confirmCancel && (
+        <div className="fixed inset-0 z-50 bg-stone-900/60 flex items-end sm:items-center justify-center p-3" onClick={() => setConfirmCancel(null)}>
+          <div className="bg-white rounded-2xl p-5 w-full max-w-sm" onClick={e => e.stopPropagation()}>
+            <div className="font-serif text-xl font-bold mb-2">Annuler la commande n° {confirmCancel.numero} ?</div>
+            <p className="text-sm text-stone-600 mb-4">{confirmCancel.clientNom} — elle sera retirée des totaux de production. Le numéro n'est pas réutilisé et la commande peut être rétablie.</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => setConfirmCancel(null)} className="py-3 rounded-xl border-2 border-stone-300 font-bold">Retour</button>
+              <button onClick={async () => { const o = confirmCancel; setConfirmCancel(null); await act(o, { statut: 'annulee' }); }} className="py-3 rounded-xl bg-red-600 text-white font-bold">Annuler la cde</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ============ VUE CHEF ============
+function ChefView({ onLogout }) {
+  const { orders, loading, error, reload } = useOrders();
+  const [tab, setTab] = useState('produits');
+  const [dateFilter, setDateFilter] = useState(DEFAULT_DATE);
+  const [storeFilter, setStoreFilter] = useState('ALL');
+  const [editing, setEditing] = useState(null);
+
+  const dates = useMemo(() => Array.from(new Set(orders.map(o => o.dateRetrait))).sort(), [orders]);
+  const byDate = orders.filter(o => dateFilter === 'ALL' || o.dateRetrait === dateFilter);
+  const valid = byDate.filter(o => o.statut !== 'annulee');
+  const agg = useMemo(() => aggregate(valid), [valid]);
+  const totalUnits = Object.values(agg).reduce((s, a) => s + a.total, 0);
+  const totalCA = valid.reduce((s, o) => s + o.total, 0);
+  const aEncaisser = valid.filter(o => !o.paye).reduce((s, o) => s + o.total, 0);
+  const dateLabel = dateFilter === 'ALL' ? 'Toutes dates de retrait' : `Retrait ${formatDate(dateFilter)}`;
+
+  if (editing) {
+    return (
+      <div className="min-h-screen" style={{ background: '#FAF6EC' }}>
+        <Header title={`Modifier n° ${editing.numero}`} subtitle={editing.boutique} onLogout={() => setEditing(null)} />
+        <OrderForm storeName={editing.boutique} existing={editing} onSaved={() => { setEditing(null); reload(); }} onCancel={() => setEditing(null)} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen" style={{ background: '#FAF6EC' }}>
+      <Header title="Espace Chef" subtitle="Production de Noël" onLogout={onLogout}>
+        <Tabs active={tab} onChange={setTab} tabs={[
+          { id: 'produits', label: 'Produits', icon: <Package className="w-4 h-4" /> },
+          { id: 'boutiques', label: 'Boutiques', icon: <Store className="w-4 h-4" /> },
+          { id: 'commandes', label: 'Cdes', icon: <ClipboardList className="w-4 h-4" /> },
+        ]} />
+      </Header>
+
+      {error && <ErrorBanner message={error} />}
+
+      <div className="max-w-3xl mx-auto px-3 pt-4 pb-16">
+        {/* Filtre date */}
+        <div className="flex gap-2 overflow-x-auto pb-2 mb-3 -mx-3 px-3 items-center">
+          <Calendar className="w-4 h-4 text-stone-500 flex-shrink-0" />
+          {Array.from(new Set([DEFAULT_DATE, ...dates])).sort().map(d => (
+            <button key={d} onClick={() => setDateFilter(d)}
+              className={`px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap ${dateFilter === d ? 'bg-stone-800 text-amber-50' : 'bg-white border border-stone-200 text-stone-600'}`}>
+              {formatDateShort(d)}
+            </button>
+          ))}
+          <button onClick={() => setDateFilter('ALL')}
+            className={`px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap ${dateFilter === 'ALL' ? 'bg-stone-800 text-amber-50' : 'bg-white border border-stone-200 text-stone-600'}`}>
+            Toutes dates
+          </button>
+          <button onClick={reload} className="ml-auto p-2 rounded-lg bg-white border border-stone-200 flex-shrink-0"><RefreshCw className="w-4 h-4" /></button>
+        </div>
+
+        {/* Synthèse */}
+        <div className="rounded-2xl p-4 mb-4 shadow-md" style={{ background: SIMONE_GREEN, color: SIMONE_CREAM }}>
+          <div className="text-[11px] uppercase tracking-widest opacity-80">{dateLabel}</div>
+          <div className="grid grid-cols-3 gap-2 mt-2">
+            <div><div className="font-serif text-3xl font-bold">{valid.length}</div><div className="text-[11px] opacity-80">commandes</div></div>
+            <div><div className="font-serif text-3xl font-bold">{totalUnits}</div><div className="text-[11px] opacity-80">articles</div></div>
+            <div><div className="font-serif text-xl font-bold mt-1">{euro(totalCA)}</div><div className="text-[11px] opacity-80">dont {euro(aEncaisser)} à encaisser</div></div>
+          </div>
+          <div className="grid grid-cols-4 gap-1.5 mt-3">
+            {STORES.map(s => {
+              const n = valid.filter(o => o.boutique === s.name).length;
+              return <div key={s.name} className="rounded-lg px-2 py-1.5 text-center" style={{ background: 'rgba(229,221,200,0.15)' }}>
+                <div className="text-[10px] font-bold truncate">{s.name}</div><div className="font-bold">{n}</div>
+              </div>;
+            })}
+          </div>
+          <div className="grid grid-cols-2 gap-2 mt-3">
+            <button onClick={() => printProduction(valid, dateLabel)} disabled={valid.length === 0}
+              className="py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-40" style={{ background: SIMONE_CREAM, color: SIMONE_GREEN }}>
+              <Printer className="w-4 h-4" /> Production
+            </button>
+            <button onClick={() => printBons(valid.filter(o => o.statut === 'active'), dateLabel)} disabled={valid.length === 0}
+              className="py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 disabled:opacity-40" style={{ background: NOEL_RED, color: '#fff' }}>
+              <Printer className="w-4 h-4" /> Bons par boutique
+            </button>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="py-20 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-stone-500" /></div>
+        ) : tab === 'produits' ? (
+          <ChefProductsView agg={agg} />
+        ) : tab === 'boutiques' ? (
+          <ChefStoresView agg={agg} orders={valid} />
+        ) : (
+          <>
+            <div className="flex gap-2 overflow-x-auto pb-2 mb-1 -mx-3 px-3">
+              {[{ name: 'ALL' }, ...STORES].map(s => (
+                <button key={s.name} onClick={() => setStoreFilter(s.name)}
+                  className="px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap border-2"
+                  style={storeFilter === s.name ? { background: s.color || '#292524', borderColor: s.color || '#292524', color: '#fff' } : { borderColor: '#e7e5e4', color: '#57534e', background: '#fff' }}>
+                  {s.name === 'ALL' ? 'Toutes boutiques' : s.name}
+                </button>
+              ))}
+            </div>
+            <OrdersList orders={byDate.filter(o => storeFilter === 'ALL' || o.boutique === storeFilter)} loading={false} onEdit={setEditing} onChanged={reload} showStore />
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RefChips({ refs, color }) {
+  return (
+    <div className="flex flex-wrap gap-1">
+      {refs.map((r, i) => (
+        <span key={i} className="text-xs font-bold px-1.5 py-0.5 rounded border" style={{ borderColor: color, color }}>{refLabel(r)}</span>
+      ))}
+    </div>
+  );
+}
+
+// Par produit : total toutes boutiques, puis détail par boutique avec les n° de commande
+function ChefProductsView({ agg }) {
+  const skus = PRODUCTS.filter(p => agg[p.sku]).map(p => p.sku);
+  if (skus.length === 0) return <div className="bg-white rounded-2xl border border-stone-200 p-10 text-center text-stone-500">Aucune commande pour cette date.</div>;
+  return (
+    <div className="space-y-3">
+      {skus.map(sku => {
+        const p = PRODUCT_BY_SKU[sku]; const a = agg[sku];
+        return (
+          <div key={sku} className="bg-white rounded-2xl border-2 border-stone-200 overflow-hidden">
+            <div className="flex items-center justify-between gap-3 px-4 py-3 bg-stone-50 border-b border-stone-200">
+              <div className="min-w-0">
+                <div className="font-bold text-stone-800 leading-tight">{p.name}</div>
+                <div className="text-xs text-stone-500">{p.detail || p.cat}</div>
+              </div>
+              <div className="text-right flex-shrink-0">
+                <div className="font-serif text-4xl font-black leading-none" style={{ color: NOEL_RED }}>{a.total}</div>
+                <div className="text-[10px] uppercase tracking-widest text-stone-400">total</div>
+              </div>
+            </div>
+            <div className="divide-y divide-stone-100">
+              {STORES.filter(s => a.byStore[s.name]).map(s => {
+                const b = a.byStore[s.name];
+                return (
+                  <div key={s.name} className="px-4 py-2.5 flex items-start gap-3">
+                    <div className="w-24 flex-shrink-0">
+                      <div className="text-xs font-bold" style={{ color: s.color }}>{s.name}</div>
+                      <div className="font-serif text-2xl font-bold leading-none">{b.qty}</div>
+                    </div>
+                    <div className="flex-1 pt-0.5"><RefChips refs={b.refs} color={s.color} /></div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// Par boutique : chaque boutique, ses produits, quantités et n° de commande
+function ChefStoresView({ agg, orders }) {
+  const anyOrder = orders.length > 0;
+  if (!anyOrder) return <div className="bg-white rounded-2xl border border-stone-200 p-10 text-center text-stone-500">Aucune commande pour cette date.</div>;
+  return (
+    <div className="space-y-4">
+      {STORES.map(s => {
+        const skus = PRODUCTS.filter(p => agg[p.sku]?.byStore[s.name]).map(p => p.sku);
+        const nb = orders.filter(o => o.boutique === s.name).length;
+        const units = skus.reduce((n, sku) => n + agg[sku].byStore[s.name].qty, 0);
+        return (
+          <div key={s.name} className="bg-white rounded-2xl border-2 overflow-hidden" style={{ borderColor: s.color }}>
+            <div className="px-4 py-3 flex items-center justify-between text-white" style={{ background: s.color }}>
+              <div>
+                <div className="font-serif font-bold text-lg">{s.name}</div>
+                <div className="text-xs opacity-90">Série {s.serie}…</div>
+              </div>
+              <div className="text-right">
+                <div className="font-bold">{nb} cde{nb > 1 ? 's' : ''}</div>
+                <div className="text-xs opacity-90">{units} articles</div>
+              </div>
+            </div>
+            {skus.length === 0 ? (
+              <div className="p-4 text-sm text-stone-400">Aucune commande.</div>
+            ) : (
+              <div className="divide-y divide-stone-100">
+                {skus.map(sku => {
+                  const b = agg[sku].byStore[s.name];
+                  return (
+                    <div key={sku} className="px-4 py-2.5">
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <span className="font-bold text-stone-800 text-sm">{PRODUCT_BY_SKU[sku].name}</span>
+                        <span className="font-serif text-xl font-bold" style={{ color: s.color }}>{b.qty}</span>
+                      </div>
+                      <RefChips refs={b.refs} color={s.color} />
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(App));
+
+        var loadingEl = document.getElementById('loading');
+        if (loadingEl) loadingEl.classList.add('hidden-loading');
+      } catch (err) {
+        var errEl = document.getElementById('error-details');
+        var screen = document.getElementById('error-screen');
+        if (errEl && screen) {
+          errEl.textContent = (err && err.message ? err.message : err) + '\n\n' + (err && err.stack ? err.stack : '');
+          screen.style.display = 'flex';
+        }
+        var loadingEl2 = document.getElementById('loading');
+        if (loadingEl2) loadingEl2.classList.add('hidden-loading');
+        console.error(err);
+      }
+    })();
+  </script>
+</body>
+</html>
