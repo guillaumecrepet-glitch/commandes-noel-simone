@@ -227,6 +227,10 @@ function rowToOrder(r) {
     note: r.note || '',
     prisPar: r.pris_par || '',
     statut: r.statut || 'active',
+    annuleLe: r.annule_le || null,
+    annulePar: r.annule_par || '',
+    motifAnnulation: r.motif_annulation || '',
+    rembourse: !!r.rembourse,
     createdAt: r.created_at,
   };
 }
@@ -300,6 +304,10 @@ async function updateOrder(id, patch) {
   if ('note' in patch) dbPatch.note = patch.note || null;
   if ('prisPar' in patch) dbPatch.pris_par = patch.prisPar || null;
   if ('statut' in patch) dbPatch.statut = patch.statut;
+  if ('annuleLe' in patch) dbPatch.annule_le = patch.annuleLe;
+  if ('annulePar' in patch) dbPatch.annule_par = patch.annulePar || null;
+  if ('motifAnnulation' in patch) dbPatch.motif_annulation = patch.motifAnnulation || null;
+  if ('rembourse' in patch) dbPatch.rembourse = !!patch.rembourse;
   const { data, error } = await supabase.from(TABLE).update(dbPatch).eq('id', id).select().single();
   if (error) throw new Error(error.message);
   return rowToOrder(data);
@@ -343,8 +351,11 @@ const PRINT_CSS = `
   .store { page-break-before: always; }
   .store:first-of-type { page-break-before: auto; }
   .banner { border:2.5px double #000; padding:6px 10px; margin:6px 0 8px; display:flex; justify-content:space-between; font-family:Georgia,serif; font-size:16px; font-weight:bold; text-transform:uppercase; }
-  .bon { border:2px solid #000; border-radius:6px; padding:8px 10px; margin-bottom:8px; page-break-inside: avoid; }
-  .bon .num { font-family:Georgia,serif; font-size:26px; font-weight:900; }
+  .bons { display:grid; grid-template-columns:1fr 1fr; gap:6px; align-items:start; }
+  .bon { border:1.8px solid #000; border-radius:5px; padding:6px 8px; font-size:11px; page-break-inside: avoid; break-inside: avoid; }
+  .bon .num { font-family:Georgia,serif; font-size:20px; font-weight:900; line-height:1.1; }
+  .bon .client { font-size:12px; font-weight:bold; }
+  .bon .line { padding:1px 0; }
   .box { display:inline-block; width:11px; height:11px; border:1.2px solid #000; vertical-align:middle; margin-right:6px; }
   .pay { font-weight:bold; padding:2px 6px; border:1.5px solid #000; }
 `;
@@ -392,15 +403,15 @@ function printProduction(orders, dateLabel) {
 
 function bonHTML(o) {
   return `<div class="bon">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
-      <div><div class="num">N° ${o.numero}</div><div class="sub">${escapeHTML(storeLabel(o.boutique))} · retrait ${escapeHTML(formatDate(o.dateRetrait))}</div></div>
-      <div style="text-align:right"><div style="font-size:14px;font-weight:bold">${escapeHTML(o.clientNom)}</div><div>${escapeHTML(o.clientTel)}</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+      <div><div class="num">N° ${o.numero}</div><div class="sub">Retrait ${escapeHTML(formatDate(o.dateRetrait))}</div></div>
+      <div style="text-align:right"><div class="client">${escapeHTML(o.clientNom)}</div><div class="sub">${escapeHTML(o.clientTel)}</div></div>
     </div>
-    ${o.note ? `<div style="margin-top:6px;padding:4px 6px;border:1.5px solid #000;font-weight:bold">Note : ${escapeHTML(o.note)}</div>` : ''}
-    <div style="margin-top:6px">${orderedSkus(o.items).map(sku => { const p = PRODUCT_BY_SKU[sku]; return `<div style="padding:2px 0"><span class="box"></span><strong>${o.items[sku]} ×</strong> ${escapeHTML(p.name)}${p.detail ? ' (' + escapeHTML(p.detail) + ')' : ''}</div>`; }).join('')}</div>
-    <div style="margin-top:6px;display:flex;justify-content:space-between;align-items:center">
+    ${o.note ? `<div style="margin-top:4px;padding:2px 5px;border:1.2px solid #000;font-weight:bold">Note : ${escapeHTML(o.note)}</div>` : ''}
+    <div style="margin-top:4px">${orderedSkus(o.items).map(sku => { const p = PRODUCT_BY_SKU[sku]; return `<div class="line"><span class="box"></span><strong>${o.items[sku]} ×</strong> ${escapeHTML(p.name)}${p.detail ? ' (' + escapeHTML(p.detail) + ')' : ''}</div>`; }).join('')}</div>
+    <div style="margin-top:4px;display:flex;justify-content:space-between;align-items:center">
       <span>Total <strong>${euro(o.total)}</strong></span>
-      <span class="pay">${o.paye ? '✓ PAYÉE' : 'À ENCAISSER ' + euro(o.total)}</span>
+      <span class="pay">${o.paye ? '✓ PAYÉE' : 'À ENCAISSER'}</span>
     </div>
   </div>`;
 }
@@ -410,7 +421,7 @@ function printBons(orders, title) {
   STORES.forEach((s, idx) => {
     const list = orders.filter(o => o.boutique === s.name).sort((a, b) => a.numero - b.numero);
     if (list.length === 0) return;
-    body += `<div class="${body ? 'store' : ''}"><div class="head"><div style="display:flex;gap:8px;align-items:center">${SIMONE_PAIN_HTML}<div><h1>Bons de commande — ${escapeHTML(s.name)}</h1><div class="sub">${escapeHTML(title)} · ${list.length} commande${list.length > 1 ? 's' : ''}</div></div></div></div>${list.map(bonHTML).join('')}</div>`;
+    body += `<div class="${body ? 'store' : ''}"><div class="head"><div style="display:flex;gap:8px;align-items:center">${SIMONE_PAIN_HTML}<div><h1>Bons de commande — ${escapeHTML(s.name)}</h1><div class="sub">${escapeHTML(title)} · ${list.length} commande${list.length > 1 ? 's' : ''}</div></div></div></div><div class="bons">${list.map(bonHTML).join('')}</div></div>`;
   });
   if (!body) { alert('Aucune commande à imprimer.'); return; }
   printHTML('Bons de commande Noël', body);
@@ -843,9 +854,14 @@ function Confirmation({ order, onNew, onList }) {
 }
 
 // ============ LISTE DES COMMANDES ============
-function OrdersList({ orders, loading, onEdit, onChanged, showStore }) {
+function OrdersList({ orders, loading, onEdit, onChanged, showStore, defaultFilter, hideFilters }) {
   const [q, setQ] = useState('');
-  const [filter, setFilter] = useState('active');
+  const [filter, setFilter] = useState(defaultFilter || 'active');
+  const [cancelInitials, setCancelInitials] = useState('');
+  const [cancelMotif, setCancelMotif] = useState('');
+  const [cancelRembourse, setCancelRembourse] = useState(false);
+  const [cancelError, setCancelError] = useState('');
+  const openCancel = (o) => { setCancelInitials(''); setCancelMotif(''); setCancelRembourse(false); setCancelError(''); setConfirmCancel(o); };
   const [busy, setBusy] = useState(null);
   const [confirmCancel, setConfirmCancel] = useState(null);
 
@@ -883,14 +899,14 @@ function OrdersList({ orders, loading, onEdit, onChanged, showStore }) {
         <input type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="N°, nom ou téléphone…"
           className="w-full pl-11 pr-4 py-3 bg-white border-2 border-stone-200 rounded-xl outline-none focus:border-amber-500" />
       </div>
-      <div className="flex gap-2 overflow-x-auto pb-2 mb-2 -mx-3 px-3">
+      {!hideFilters && <div className="flex gap-2 overflow-x-auto pb-2 mb-2 -mx-3 px-3">
         {filters.map(f => (
           <button key={f.id} onClick={() => setFilter(f.id)}
             className={`px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap ${filter === f.id ? 'bg-stone-800 text-amber-50' : 'bg-white border border-stone-200 text-stone-600'}`}>
             {f.label} <span className="opacity-70">{f.n}</span>
           </button>
         ))}
-      </div>
+      </div>}
 
       {loading ? (
         <div className="py-20 flex justify-center"><Loader2 className="w-8 h-8 animate-spin text-stone-500" /></div>
@@ -899,7 +915,7 @@ function OrdersList({ orders, loading, onEdit, onChanged, showStore }) {
       ) : (
         <div className="space-y-3">
           {list.map(o => (
-            <div key={o.id} className={`bg-white rounded-2xl border-2 overflow-hidden ${o.statut === 'annulee' ? 'opacity-50' : ''}`}
+            <div key={o.id} className={`bg-white rounded-2xl border-2 overflow-hidden ${o.statut === 'annulee' ? 'opacity-80' : ''}`}
               style={{ borderColor: o.statut === 'active' ? storeColor(o.boutique) : '#e7e5e4' }}>
               <div className="p-4">
                 <div className="flex items-start justify-between gap-3">
@@ -926,6 +942,13 @@ function OrdersList({ orders, loading, onEdit, onChanged, showStore }) {
                 </div>
                 {o.note && <div className="mt-2 text-sm p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 flex gap-1.5"><MessageSquare className="w-4 h-4 flex-shrink-0 mt-0.5" />{o.note}</div>}
                 {o.prisPar && <div className="mt-1 text-[11px] text-stone-400">Prise par {o.prisPar}</div>}
+                {o.statut === 'annulee' && (
+                  <div className="mt-2 p-2 rounded-lg bg-red-50 border border-red-200 text-xs text-red-900 space-y-0.5">
+                    <div><strong>Annulée</strong>{o.annuleLe ? ` le ${new Date(o.annuleLe).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}{o.annulePar ? ` par ${o.annulePar}` : ''}</div>
+                    {o.motifAnnulation && <div>Motif : {o.motifAnnulation}</div>}
+                    {o.paye && <div className="font-bold">{o.rembourse ? '✓ Client remboursé' : '⚠ Payée — remboursement non indiqué'}</div>}
+                  </div>
+                )}
               </div>
               {o.statut !== 'annulee' && (
                 <div className="grid grid-cols-4 border-t border-stone-100 text-xs font-bold">
@@ -946,13 +969,13 @@ function OrdersList({ orders, loading, onEdit, onChanged, showStore }) {
                   <button onClick={() => onEdit(o)} className="py-3 flex flex-col items-center gap-1 border-l border-stone-100 text-amber-800">
                     <Edit3 className="w-4 h-4" />Modifier
                   </button>
-                  <button onClick={() => setConfirmCancel(o)} className="py-3 flex flex-col items-center gap-1 border-l border-stone-100 text-red-600">
+                  <button onClick={() => openCancel(o)} className="py-3 flex flex-col items-center gap-1 border-l border-stone-100 text-red-600">
                     <X className="w-4 h-4" />Annuler
                   </button>
                 </div>
               )}
               {o.statut === 'annulee' && (
-                <button disabled={busy === o.id} onClick={() => act(o, { statut: 'active' })} className="w-full py-3 border-t border-stone-100 text-xs font-bold text-stone-700">
+                <button disabled={busy === o.id} onClick={() => act(o, { statut: 'active', annuleLe: null, annulePar: '', motifAnnulation: '', rembourse: false })} className="w-full py-3 border-t border-stone-100 text-xs font-bold text-stone-700">
                   Rétablir la commande
                 </button>
               )}
@@ -963,12 +986,40 @@ function OrdersList({ orders, loading, onEdit, onChanged, showStore }) {
 
       {confirmCancel && (
         <div className="fixed inset-0 z-50 bg-stone-900/60 flex items-end sm:items-center justify-center p-3" onClick={() => setConfirmCancel(null)}>
-          <div className="bg-white rounded-2xl p-5 w-full max-w-sm" onClick={e => e.stopPropagation()}>
-            <div className="font-serif text-xl font-bold mb-2">Annuler la commande n° {confirmCancel.numero} ?</div>
-            <p className="text-sm text-stone-600 mb-4">{confirmCancel.clientNom} — elle sera retirée des totaux de production. Le numéro n'est pas réutilisé et la commande peut être rétablie.</p>
-            <div className="grid grid-cols-2 gap-2">
+          <div className="bg-white rounded-2xl p-5 w-full max-w-sm max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+            <div className="font-serif text-xl font-bold mb-1">Annuler la commande n° {confirmCancel.numero} ?</div>
+            <p className="text-sm text-stone-600 mb-3">{confirmCancel.clientNom} — {euro(confirmCancel.total)}. Elle sort des totaux de production mais reste conservée dans l'historique des annulations.</p>
+
+            <div className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Motif</div>
+            <div className="flex flex-wrap gap-1.5 mb-2">
+              {['Client a annulé', 'Erreur de saisie', 'Doublon', 'Rupture produit'].map(m => (
+                <button key={m} onClick={() => setCancelMotif(m)}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-bold border ${cancelMotif === m ? 'bg-stone-800 text-white border-stone-800' : 'border-stone-300 text-stone-600'}`}>{m}</button>
+              ))}
+            </div>
+            <input type="text" value={cancelMotif} onChange={e => setCancelMotif(e.target.value)} placeholder="Ou précisez…"
+              className="w-full px-3 py-2.5 border-2 border-stone-200 rounded-xl outline-none mb-3" />
+
+            {confirmCancel.paye && (
+              <button onClick={() => setCancelRembourse(!cancelRembourse)}
+                className={`w-full py-3 mb-3 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2 ${cancelRembourse ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-stone-300 text-stone-600'}`}>
+                {cancelRembourse ? <CheckCircle2 className="w-5 h-5" /> : <Euro className="w-5 h-5" />}
+                {cancelRembourse ? `Client remboursé (${euro(confirmCancel.total)})` : `Client remboursé ? (${euro(confirmCancel.total)})`}
+              </button>
+            )}
+
+            <div className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Annulée par (initiales) *</div>
+            <input type="text" value={cancelInitials} maxLength={5} onChange={e => { setCancelInitials(e.target.value.toUpperCase()); setCancelError(''); }} placeholder="Ex. MD"
+              className={`w-full px-3 py-2.5 border-2 rounded-xl outline-none uppercase tracking-widest mb-1 ${cancelError ? 'border-red-400' : 'border-stone-200'}`} />
+            {cancelError && <div className="text-xs text-red-600 mb-2">{cancelError}</div>}
+
+            <div className="grid grid-cols-2 gap-2 mt-3">
               <button onClick={() => setConfirmCancel(null)} className="py-3 rounded-xl border-2 border-stone-300 font-bold">Retour</button>
-              <button onClick={async () => { const o = confirmCancel; setConfirmCancel(null); await act(o, { statut: 'annulee' }); }} className="py-3 rounded-xl bg-red-600 text-white font-bold">Annuler la cde</button>
+              <button onClick={async () => {
+                if (cancelInitials.trim().length < 2) { setCancelError('Initiales obligatoires'); return; }
+                const o = confirmCancel; setConfirmCancel(null);
+                await act(o, { statut: 'annulee', annuleLe: new Date().toISOString(), annulePar: cancelInitials.trim(), motifAnnulation: cancelMotif.trim(), rembourse: cancelRembourse });
+              }} className="py-3 rounded-xl bg-red-600 text-white font-bold">Confirmer</button>
             </div>
           </div>
         </div>
@@ -1012,12 +1063,16 @@ function ChefView({ onLogout }) {
           { id: 'produits', label: 'Produits', icon: <Package className="w-4 h-4" /> },
           { id: 'boutiques', label: 'Boutiques', icon: <Store className="w-4 h-4" /> },
           { id: 'commandes', label: 'Cdes', icon: <ClipboardList className="w-4 h-4" /> },
+          { id: 'annulees', label: 'Annul.', icon: <X className="w-4 h-4" />, badge: orders.filter(o => o.statut === 'annulee').length },
         ]} />
       </Header>
 
       {error && <ErrorBanner message={error} />}
 
       <div className="max-w-3xl mx-auto px-3 pt-4 pb-16">
+        {tab === 'annulees' ? (
+          <ChefCancelledView orders={orders} onEdit={setEditing} onChanged={reload} />
+        ) : (<>
         {/* Filtre date : calendrier */}
         <div className="flex items-center gap-2 mb-3">
           <label className="flex-1 flex items-center gap-2 bg-white border-2 border-stone-200 rounded-xl px-3 py-2">
@@ -1079,7 +1134,42 @@ function ChefView({ onLogout }) {
             <OrdersList orders={byDate.filter(o => storeFilter === 'ALL' || o.boutique === storeFilter)} loading={false} onEdit={setEditing} onChanged={reload} showStore />
           </>
         )}
+        </>)}
       </div>
+    </div>
+  );
+}
+
+// Historique des annulations : toutes dates, filtrable par boutique
+function ChefCancelledView({ orders, onEdit, onChanged }) {
+  const [store, setStore] = useState('ALL');
+  const cancelled = orders.filter(o => o.statut === 'annulee');
+  const list = cancelled.filter(o => store === 'ALL' || o.boutique === store);
+  const montant = list.reduce((s, o) => s + o.total, 0);
+  const nonRembourse = list.filter(o => o.paye && !o.rembourse);
+  return (
+    <div>
+      <div className="rounded-2xl p-4 mb-3 shadow-md bg-red-800 text-white">
+        <div className="text-[11px] uppercase tracking-widest opacity-80">Commandes annulées — toutes dates</div>
+        <div className="grid grid-cols-3 gap-2 mt-2">
+          <div><div className="font-serif text-3xl font-bold">{list.length}</div><div className="text-[11px] opacity-80">annulées</div></div>
+          <div><div className="font-serif text-xl font-bold mt-1">{euro(montant)}</div><div className="text-[11px] opacity-80">montant</div></div>
+          <div><div className="font-serif text-3xl font-bold">{nonRembourse.length}</div><div className="text-[11px] opacity-80">payées non remboursées</div></div>
+        </div>
+      </div>
+      <div className="flex gap-2 overflow-x-auto pb-2 mb-1 -mx-3 px-3">
+        {[{ name: 'ALL' }, ...STORES].map(s => {
+          const n = cancelled.filter(o => s.name === 'ALL' || o.boutique === s.name).length;
+          return (
+            <button key={s.name} onClick={() => setStore(s.name)}
+              className="px-3 py-2 rounded-full text-sm font-bold whitespace-nowrap border-2"
+              style={store === s.name ? { background: s.color || '#292524', borderColor: s.color || '#292524', color: '#fff' } : { borderColor: '#e7e5e4', color: '#57534e', background: '#fff' }}>
+              {s.name === 'ALL' ? 'Toutes boutiques' : s.name} <span className="opacity-70">{n}</span>
+            </button>
+          );
+        })}
+      </div>
+      <OrdersList key={store} orders={list} loading={false} onEdit={onEdit} onChanged={onChanged} showStore defaultFilter="annulee" hideFilters />
     </div>
   );
 }
