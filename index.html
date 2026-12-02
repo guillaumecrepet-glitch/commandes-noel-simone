@@ -84,6 +84,14 @@ window.LUCIDE_ICONS = {
   "Loader2": [["path", {"d": "M21 12a9 9 0 1 1-6.219-8.56"}]],
   "Euro": [["path", {"d": "M4 10h12"}], ["path", {"d": "M4 14h9"}], ["path", {"d": "M19 6a7.7 7.7 0 0 0-5.2-2A7.9 7.9 0 0 0 6 12c0 4.4 3.5 8 7.8 8 2 0 3.8-.8 5.2-2"}]],
   "Calendar": [["path", {"d": "M8 2v4"}], ["path", {"d": "M16 2v4"}], ["rect", {"width": "18", "height": "18", "x": "3", "y": "4", "rx": "2"}], ["path", {"d": "M3 10h18"}]],
+  "ChevronLeft": [["path", {"d": "m15 18-6-6 6-6"}]],
+  "ChevronRight": [["path", {"d": "m9 18 6-6-6-6"}]],
+  "Unlock": [["rect", {"width": "18", "height": "11", "x": "3", "y": "11", "rx": "2", "ry": "2"}], ["path", {"d": "M7 11V7a5 5 0 0 1 9.9-1"}]],
+  "FileText": [["path", {"d": "M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"}], ["polyline", {"points": "14 2 14 8 20 8"}], ["line", {"x1": "16", "x2": "8", "y1": "13", "y2": "13"}], ["line", {"x1": "16", "x2": "8", "y1": "17", "y2": "17"}], ["line", {"x1": "10", "x2": "8", "y1": "9", "y2": "9"}]],
+  "Settings": [["path", {"d": "M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"}], ["circle", {"cx": "12", "cy": "12", "r": "3"}]],
+  "Download": [["path", {"d": "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"}], ["polyline", {"points": "7 10 12 15 17 10"}], ["line", {"x1": "12", "x2": "12", "y1": "15", "y2": "3"}]],
+  "Clock": [["circle", {"cx": "12", "cy": "12", "r": "10"}], ["polyline", {"points": "12 6 12 12 16 14"}]],
+  "Tag": [["path", {"d": "M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"}], ["circle", {"cx": "7.5", "cy": "7.5", "r": ".5", "fill": "currentColor"}]],
   "Gift": [["rect", {"x": "3", "y": "8", "width": "18", "height": "4", "rx": "1"}], ["path", {"d": "M12 8v13"}], ["path", {"d": "M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"}], ["path", {"d": "M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"}]]
 };
   </script>
@@ -121,7 +129,7 @@ window.LUCIDE_ICONS = {
         var TABLE = 'noel_commandes';
 
 const { useState, useEffect, useMemo, useCallback } = React;
-const { Plus, Minus, Check, ArrowLeft, Lock, LogOut, Printer, Search, Phone, MessageSquare, CheckCircle2, X, Edit3, RefreshCw, Package, Store, ClipboardList, AlertCircle, Loader2, Euro, Calendar, Gift } = I;
+const { Plus, Minus, Check, ArrowLeft, Lock, Unlock, LogOut, Printer, Search, Phone, MessageSquare, CheckCircle2, X, Edit3, RefreshCw, Package, Store, ClipboardList, AlertCircle, Loader2, Euro, Calendar, Gift, Settings, FileText, Download, ChevronLeft, ChevronRight, Clock, Tag } = I;
 
 // ============ CHARTE ============
 const SIMONE_GREEN = "#1F5D4F";
@@ -138,7 +146,7 @@ function SimonePainIcon({ className, style }) {
 const SIMONE_PAIN_HTML = '<svg viewBox="0 0 200 110" xmlns="http://www.w3.org/2000/svg" style="width:42px; height:23px; vertical-align:middle;"><g transform="translate(0,110) scale(0.1,-0.1)" fill="#000" stroke="none"><path d="M751 850 c-59 -27 -126 -81 -330 -264 -40 -36 -37 -30 41 87 91 136 88 141 -50 77 -232 -108 -407 -394 -316 -517 54 -72 -7 -68 914 -65 909 4 867 1 914 65 88 120 -80 403 -307 518 -37 20 -127 41 -127 31 0 -5 76 -147 122 -230 29 -52 12 -37 -122 107 -201 217 -270 249 -359 168 -29 -27 -85 -140 -102 -208 -7 -27 -15 -49 -18 -49 -3 0 -17 35 -29 78 -31 103 -69 171 -111 199 -41 28 -63 28 -120 3z"/></g></svg>';
 
 // ============ CARTE DE NOËL (prix TTC) ============
-// SKU jamais réutilisés : pour retirer un produit, passer actif: false
+// SKU jamais réutilisés. Disponibilité gérée par le Chef (Paramètres → Disponibilité des produits)
 const PRODUCTS = [
   { sku: "NC001", name: "Bûche roulée coco",       detail: "6 pers.", cat: "Bûches",          price: 30, actif: true },
   { sku: "NC002", name: "Bûche roulée chocolat",   detail: "6 pers.", cat: "Bûches",          price: 30, actif: true },
@@ -146,7 +154,7 @@ const PRODUCTS = [
   { sku: "NC004", name: "Bûche Sapin",             detail: "6 pers.", cat: "Bûches",          price: 42, actif: true },
   { sku: "NC005", name: "Bûche Casse-Noisette",    detail: "6 pers.", cat: "Bûches",          price: 42, actif: true },
   { sku: "NC006", name: "Bûche Dakatine",          detail: "6 pers.", cat: "Bûches",          price: 42, actif: true },
-  { sku: "NC007", name: "Sachet de truffes",       detail: "150 g",   cat: "Douceurs",        price: 55, actif: true },
+  { sku: "NC007", name: "Sachet de truffes",       detail: "150 g",   cat: "Douceurs",        price: 10, actif: true },
   { sku: "NC008", name: "Pain d'épice",            detail: "",        cat: "Douceurs",        price: 15, actif: true },
   { sku: "NC009", name: "Plateau salé",            detail: "",        cat: "Plateaux",        price: 15, actif: true },
   { sku: "NC010", name: "Plateau sucré",           detail: "",        cat: "Plateaux",        price: 15, actif: true },
@@ -313,6 +321,346 @@ async function updateOrder(id, patch) {
   return rowToOrder(data);
 }
 
+
+// ============ PARAMÈTRES (mêmes réglages que l'app boutique) ============
+// Stockés dans la table Supabase app_settings, ligne id = 'noel'
+const SETTINGS_ID = 'noel';
+const DEFAULT_SETTINGS = {
+  cutoffHour: 18,
+  cutoffMinute: 0,
+  cutoffEnabled: true,
+  cessionPrices: {},        // { sku: coût saisi par le chef } — champs libres
+  disabledSkus: [],         // produits indisponibles
+  productLeadTimes: {},     // { sku: 24 | 48 } — défaut 24h
+  storeBusinessInfo: {
+    "PORT":      { socialName: "", address: "", siret: "", tvaNumber: "" },
+    "SALINE":    { socialName: "", address: "", siret: "", tvaNumber: "" },
+    "SAVANNA":   { socialName: "", address: "", siret: "", tvaNumber: "" },
+    "SAINT LEU": { socialName: "", address: "", siret: "", tvaNumber: "" },
+  },
+  tvaRate: 2.1,
+  emitterStore: "PORT",
+};
+
+function mergeSettings(data) {
+  const d = data || {};
+  const merged = { ...DEFAULT_SETTINGS, ...d };
+  merged.storeBusinessInfo = { ...DEFAULT_SETTINGS.storeBusinessInfo, ...(d.storeBusinessInfo || {}) };
+  const valid = new Set(PRODUCTS.map(p => p.sku));
+  merged.disabledSkus = (merged.disabledSkus || []).filter(sku => valid.has(sku));
+  merged.cessionPrices = Object.fromEntries(Object.entries(merged.cessionPrices || {}).filter(([sku]) => valid.has(sku)));
+  merged.productLeadTimes = Object.fromEntries(Object.entries(merged.productLeadTimes || {}).filter(([sku]) => valid.has(sku)));
+  return merged;
+}
+
+async function loadSettings() {
+  const { data, error } = await supabase.from('app_settings').select('data').eq('id', SETTINGS_ID).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (data && data.data) return mergeSettings(data.data);
+  // Première utilisation : on reprend raisons sociales, TVA, émetteur et heure limite de l'app boutique
+  const g = await supabase.from('app_settings').select('data').eq('id', 'global').maybeSingle();
+  const gd = (g.data && g.data.data) || {};
+  return mergeSettings({
+    storeBusinessInfo: gd.storeBusinessInfo || {},
+    tvaRate: gd.tvaRate ?? 2.1,
+    emitterStore: gd.emitterStore || "PORT",
+    cutoffHour: gd.cutoffHour ?? 18,
+    cutoffMinute: gd.cutoffMinute ?? 0,
+    cutoffEnabled: gd.cutoffEnabled ?? true,
+  });
+}
+
+async function saveSettings(settings) {
+  const { error } = await supabase.from('app_settings').upsert({ id: SETTINGS_ID, data: settings, updated_at: new Date().toISOString() });
+  if (error) throw new Error(error.message);
+}
+
+function useSettings() {
+  const [settings, setSettings] = useState(DEFAULT_SETTINGS);
+  useEffect(() => {
+    let alive = true;
+    const load = () => loadSettings().then(st => { if (alive) setSettings(st); }).catch(e => console.error('Paramètres :', e));
+    load();
+    const iv = setInterval(load, 60000);
+    const onFocus = () => load();
+    window.addEventListener('focus', onFocus);
+    return () => { alive = false; clearInterval(iv); window.removeEventListener('focus', onFocus); };
+  }, []);
+  return [settings, setSettings];
+}
+
+// Coût de cession saisi par le chef (null = non renseigné)
+function getCessionPrice(sku, settings) {
+  const v = settings.cessionPrices ? settings.cessionPrices[sku] : undefined;
+  return (v === undefined || v === null || v === '') ? null : (Number(v) || 0);
+}
+
+function isoDate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function leadHours(sku, settings) { return (settings.productLeadTimes || {})[sku] || 24; }
+function leadMinDate(sku, settings) {
+  const d = new Date();
+  d.setDate(d.getDate() + (leadHours(sku, settings) >= 48 ? 2 : 1));
+  return isoDate(d);
+}
+function isDisabledSku(sku, settings) { return (settings.disabledSkus || []).includes(sku); }
+
+// Raison pour laquelle un produit ne peut pas être ajouté pour cette date (null = OK)
+function productBlockReason(sku, dateIso, settings) {
+  if (isDisabledSku(sku, settings)) return 'Indisponible';
+  const m = minDateFor(sku);
+  if (m && (!dateIso || dateIso < m)) return `Retrait à partir du ${formatDateShort(m)} ${m.slice(0, 4)}`;
+  const lead = leadMinDate(sku, settings);
+  if (dateIso && dateIso < lead) return `Délai ${leadHours(sku, settings)}h : retrait à partir du ${formatDateShort(lead)}`;
+  return null;
+}
+
+// Heure limite : la veille du retrait à HH:MM
+function cutoffDeadline(dateIso, settings) {
+  if (!dateIso) return null;
+  const [y, m, d] = dateIso.split('-').map(Number);
+  return new Date(y, m - 1, d - 1, settings.cutoffHour || 0, settings.cutoffMinute || 0);
+}
+function isCutoffPassed(dateIso, settings) {
+  if (!settings || !settings.cutoffEnabled || !dateIso) return false;
+  return new Date() > cutoffDeadline(dateIso, settings);
+}
+function cutoffLabel(settings) { return `${String(settings.cutoffHour).padStart(2, '0')}h${String(settings.cutoffMinute).padStart(2, '0')}`; }
+
+// ============ FACTURATION (même système que l'app boutique) ============
+// Base : commandes non annulées, par boutique de retrait, sur le mois de la date de retrait
+function monthKey(iso) { return iso ? iso.slice(0, 7) : ''; }
+function computeBilling(orders, month, settings) {
+  const mk = `${month.getFullYear()}-${String(month.getMonth() + 1).padStart(2, '0')}`;
+  const perStore = {}; const ordersByStore = {};
+  STORES.forEach(s => { perStore[s.name] = {}; ordersByStore[s.name] = []; });
+  orders.filter(o => o.statut !== 'annulee' && monthKey(o.dateRetrait) === mk).forEach(o => {
+    if (!perStore[o.boutique]) return;
+    ordersByStore[o.boutique].push(o);
+    Object.entries(o.items || {}).forEach(([sku, q]) => {
+      const n = Number(q) || 0;
+      if (n > 0) perStore[o.boutique][sku] = (perStore[o.boutique][sku] || 0) + n;
+    });
+  });
+  const storeTotals = {};
+  const missing = new Set();
+  STORES.forEach(s => {
+    const items = perStore[s.name];
+    let qty = 0, amount = 0;
+    Object.entries(items).forEach(([sku, q]) => {
+      qty += q;
+      const pu = getCessionPrice(sku, settings);
+      if (pu === null) missing.add(sku); else amount += pu * q;
+    });
+    storeTotals[s.name] = { qty, amount: Math.round(amount * 100) / 100, ordersCount: ordersByStore[s.name].length };
+  });
+  return { perStore, ordersByStore, storeTotals, missing: Array.from(missing) };
+}
+
+function printMonthlyInvoice(month, storeName, items, totals, settings, ordersCount) {
+  const monthLabel = `${MONTHS_FR[month.getMonth()]} ${month.getFullYear()}`;
+  const allRows = [];
+  Object.entries(items).forEach(([sku, qty]) => {
+    const p = PRODUCT_BY_SKU[sku];
+    if (!p) return;
+    const unitPrice = getCessionPrice(sku, settings) || 0;
+    allRows.push({ ...p, qty, unitPrice, amount: unitPrice * qty });
+  });
+  allRows.sort((a, b) => {
+    const ca = CATS.indexOf(a.cat), cb = CATS.indexOf(b.cat);
+    if (ca !== cb) return ca - cb;
+    return a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' });
+  });
+
+  const lastDay = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const densityClass = getDensityClass(allRows.length);
+  const businessInfo = settings.storeBusinessInfo || {};
+  const emitterStoreName = settings.emitterStore || "PORT";
+  const emitter = businessInfo[emitterStoreName] || {};
+  const receiver = businessInfo[storeName] || {};
+  const tvaRate = (settings.tvaRate !== undefined ? settings.tvaRate : 2.1) / 100;
+
+  // Calcul HT / Marge opérationnelle 10% / TVA / TTC — identique à l'app boutique
+  const totalHT = totals.amount;
+  const margeRate = 0.10;
+  const margeOperationnelle = totalHT * margeRate;
+  const baseAvantTVA = totalHT + margeOperationnelle;
+  const totalTVA = baseAvantTVA * tvaRate;
+  const totalTTC = baseAvantTVA + totalTVA;
+
+  const emitterHTML = `
+    <div style="font-size:11px; line-height:1.5;">
+      <div style="font-weight:bold; font-size:12px;">${escapeHTML(emitter.socialName || `SIMONE — ${emitterStoreName}`)}</div>
+      ${emitter.address ? `<div>${escapeHTML(emitter.address).replace(/\n/g, '<br>')}</div>` : ''}
+      ${emitter.siret ? `<div>SIRET : ${escapeHTML(emitter.siret)}</div>` : ''}
+      ${emitter.tvaNumber ? `<div>TVA intra : ${escapeHTML(emitter.tvaNumber)}</div>` : ''}
+    </div>`;
+  const receiverHTML = `
+    <div style="font-size:11px; line-height:1.5; text-align:right;">
+      <div style="text-transform:uppercase; color:#666; font-size:9px; letter-spacing:0.15em;">Facturé à</div>
+      <div style="font-weight:bold; font-size:12px;">${escapeHTML(receiver.socialName || `SIMONE — ${storeName}`)}</div>
+      ${receiver.address ? `<div>${escapeHTML(receiver.address).replace(/\n/g, '<br>')}</div>` : ''}
+      ${receiver.siret ? `<div>SIRET : ${escapeHTML(receiver.siret)}</div>` : ''}
+      ${receiver.tvaNumber ? `<div>TVA intra : ${escapeHTML(receiver.tvaNumber)}</div>` : ''}
+    </div>`;
+
+  const body = `<div class="doc ${densityClass}">
+    <div class="doc-header">
+      <div style="display:flex; align-items:center; gap:8px;">
+        ${SIMONE_PAIN_HTML}
+        <div>
+          <h1>Facture Noël — ${escapeHTML(monthLabel)}</h1>
+          <div class="sub">Période : du 1<sup>er</sup> au ${lastDay} ${escapeHTML(MONTHS_FR[month.getMonth()])} ${month.getFullYear()} · commandes clients de Noël</div>
+        </div>
+      </div>
+      <div class="right">
+        <div class="badge">${escapeHTML(storeName)}</div>
+        <div class="sub" style="margin-top:4px;">Émise le ${new Date().toLocaleString('fr-FR')}</div>
+      </div>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; gap:20px; margin-bottom:14px; padding:10px 12px; background:#f7f5f0; border:1px solid #ddd; border-radius:4px;">
+      ${emitterHTML}
+      ${receiverHTML}
+    </div>
+
+    <div style="margin-bottom:10px; padding:6px 10px; background:#fef3c7; border-left:3px solid #d97706; font-size:10px;">
+      <strong>${ordersCount} commande${ordersCount > 1 ? 's' : ''} client${ordersCount > 1 ? 's' : ''} de Noël</strong> retirée${ordersCount > 1 ? 's' : ''} en ${escapeHTML(monthLabel)} (commandes annulées exclues).
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Produit</th>
+          <th style="width:120px;">Catégorie</th>
+          <th class="num" style="width:50px;">Qté</th>
+          <th class="num" style="width:75px;">P.U. HT</th>
+          <th class="num total-col" style="width:85px;">Montant HT</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${allRows.map(p => `<tr>
+          <td><strong>${escapeHTML(p.name)}</strong>${p.detail ? ` <span style="font-size:10px;color:#555">(${escapeHTML(p.detail)})</span>` : ''}</td>
+          <td style="font-size:10px; color:#555;">${escapeHTML(p.cat)}</td>
+          <td class="num qty">${p.qty}</td>
+          <td class="num">${p.unitPrice.toFixed(2)}€</td>
+          <td class="num total-col">${p.amount.toFixed(2)}€</td>
+        </tr>`).join('')}
+        <tr class="total-row">
+          <td colspan="2"><strong>TOTAL ${escapeHTML(monthLabel.toUpperCase())}</strong></td>
+          <td class="num qty">${totals.qty}</td>
+          <td></td>
+          <td class="qty total-col">${totalHT.toFixed(2)}€</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+      <table style="width:50%; min-width:280px; border-collapse:collapse;">
+        <tbody>
+          <tr>
+            <td style="padding:4px 8px; border:1px solid #ccc; font-size:11px;">Total HT</td>
+            <td style="padding:4px 8px; border:1px solid #ccc; text-align:right; font-size:11px;">${totalHT.toFixed(2)} €</td>
+          </tr>
+          <tr>
+            <td style="padding:4px 8px; border:1px solid #ccc; font-size:11px;">Marge opérationnelle (${(margeRate * 100).toFixed(0)}%)</td>
+            <td style="padding:4px 8px; border:1px solid #ccc; text-align:right; font-size:11px;">${margeOperationnelle.toFixed(2)} €</td>
+          </tr>
+          <tr>
+            <td style="padding:4px 8px; border:1px solid #ccc; font-size:11px;">TVA ${(tvaRate * 100).toFixed(1).replace('.', ',')}%</td>
+            <td style="padding:4px 8px; border:1px solid #ccc; text-align:right; font-size:11px;">${totalTVA.toFixed(2)} €</td>
+          </tr>
+          <tr style="background:#1F5D4F; color:#E5DDC8;">
+            <td style="padding:6px 8px; border:1px solid #1F5D4F; font-weight:bold; font-size:13px;">Total TTC</td>
+            <td style="padding:6px 8px; border:1px solid #1F5D4F; text-align:right; font-weight:bold; font-size:14px;">${totalTTC.toFixed(2)} €</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="spacer"></div>
+    <div class="signature">
+      <div>Centre de production</div>
+      <div>Magasin (cachet + signature)</div>
+    </div>
+    <div class="footer">
+      <span>Facture ${escapeHTML(storeName)}</span>
+      <span>${monthLabel}</span>
+    </div>
+  </div>`;
+
+  printHTML(`Facture Noël ${storeName} ${monthLabel}`, body, INVOICE_CSS);
+}
+
+// ============ EXPORT EXCEL ============
+async function loadXLSX() {
+  if (window.XLSX) return window.XLSX;
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    script.onload = () => resolve(window.XLSX);
+    script.onerror = () => reject(new Error("Impossible de charger SheetJS"));
+    document.head.appendChild(script);
+  });
+}
+
+async function exportMonthlyExcel(month, billing, settings) {
+  let XLSX;
+  try { XLSX = await loadXLSX(); } catch (e) { alert("Impossible de charger le module Excel. Vérifiez votre connexion Internet."); return; }
+  const monthLabel = `${MONTHS_FR[month.getMonth()]}_${month.getFullYear()}`;
+  const wb = XLSX.utils.book_new();
+  const pu = (sku) => getCessionPrice(sku, settings) || 0;
+
+  // Feuille 1 : Récap mensuel
+  const rows = [["RÉCAPITULATIF NOËL", monthLabel.replace('_', ' ')], []];
+  const header = ["SKU", "Produit", "Catégorie", "Prix cession (€)"];
+  STORES.forEach(s => header.push(`${s.name} (qté)`));
+  STORES.forEach(s => header.push(`${s.name} (€)`));
+  header.push("Total qté", "Total €");
+  rows.push(header);
+  let grandQty = 0, grandAmount = 0;
+  PRODUCTS.forEach(p => {
+    const qtys = STORES.map(s => billing.perStore[s.name][p.sku] || 0);
+    const tq = qtys.reduce((a, b) => a + b, 0);
+    if (tq === 0) return;
+    const amts = qtys.map(q => q * pu(p.sku));
+    const ta = amts.reduce((a, b) => a + b, 0);
+    grandQty += tq; grandAmount += ta;
+    rows.push([p.sku, p.name, p.cat, getCessionPrice(p.sku, settings) ?? "non renseigné", ...qtys, ...amts, tq, ta]);
+  });
+  rows.push([]);
+  rows.push(["", "TOTAL", "", "", ...STORES.map(s => billing.storeTotals[s.name].qty), ...STORES.map(s => billing.storeTotals[s.name].amount), grandQty, grandAmount]);
+  const ws1 = XLSX.utils.aoa_to_sheet(rows);
+  ws1['!cols'] = [{ wch: 8 }, { wch: 28 }, { wch: 16 }, { wch: 14 }, ...STORES.map(() => ({ wch: 14 })), ...STORES.map(() => ({ wch: 14 })), { wch: 12 }, { wch: 12 }];
+  XLSX.utils.book_append_sheet(wb, ws1, "Récap mensuel");
+
+  // Feuille 2 : Détail par commande
+  const detail = [["Date retrait", "Boutique", "N° commande", "Client", "SKU", "Produit", "Quantité", "P.U. cession (€)", "Montant (€)", "Prix public TTC (€)", "Payée"]];
+  STORES.forEach(s => billing.ordersByStore[s.name].slice().sort((a, b) => a.numero - b.numero).forEach(o => {
+    orderedSkus(o.items).forEach(sku => {
+      const q = o.items[sku];
+      detail.push([o.dateRetrait, o.boutique, o.numero, o.clientNom, sku, PRODUCT_BY_SKU[sku].name, q, pu(sku), q * pu(sku), q * PRODUCT_BY_SKU[sku].price, o.paye ? "Oui" : "Non"]);
+    });
+  }));
+  const ws2 = XLSX.utils.aoa_to_sheet(detail);
+  ws2['!cols'] = [{ wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 24 }, { wch: 8 }, { wch: 28 }, { wch: 10 }, { wch: 14 }, { wch: 12 }, { wch: 16 }, { wch: 8 }];
+  XLSX.utils.book_append_sheet(wb, ws2, "Détail commandes");
+
+  // Feuille 3 : Facturation
+  const inv = [["Magasin", "Nb commandes", "Total quantité", "Total HT (€)", "Marge 10% (€)", `TVA ${settings.tvaRate}% (€)`, "Total TTC (€)"]];
+  const tva = (settings.tvaRate ?? 2.1) / 100;
+  STORES.forEach(s => {
+    const t = billing.storeTotals[s.name];
+    const marge = t.amount * 0.10;
+    const tvaAmt = (t.amount + marge) * tva;
+    inv.push([s.name, t.ordersCount, t.qty, t.amount, marge, tvaAmt, t.amount + marge + tvaAmt]);
+  });
+  const ws3 = XLSX.utils.aoa_to_sheet(inv);
+  ws3['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
+  XLSX.utils.book_append_sheet(wb, ws3, "Facturation");
+
+  XLSX.writeFile(wb, `Noel_${monthLabel}.xlsx`);
+}
+
 // ============ AGRÉGATION POUR LE CHEF ============
 // agg[sku] = { total, byStore: { STORE: { qty, refs: [{numero, qty}] } } }
 function aggregate(orders) {
@@ -359,8 +707,152 @@ const PRINT_CSS = `
   .box { display:inline-block; width:11px; height:11px; border:1.2px solid #000; vertical-align:middle; margin-right:6px; }
   .pay { font-weight:bold; padding:2px 6px; border:1.5px solid #000; }
 `;
-function printHTML(title, body) {
-  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHTML(title)}</title><style>${PRINT_CSS}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){try{window.print();}catch(e){}},400);};<\/script></body></html>`;
+// Styles des factures : repris à l'identique de l'app boutique
+const INVOICE_CSS = `
+    @page { size: A4; margin: 8mm; }
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    html, body { margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #000; font-size: 12px; line-height: 1.35; }
+
+    /* CHAQUE DOC = 1 PAGE EXACTEMENT */
+    .doc {
+      page-break-after: always;
+      page-break-inside: avoid;
+      break-after: page;
+      break-inside: avoid;
+      padding: 4mm 6mm;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    .doc:last-child { page-break-after: auto; break-after: auto; }
+
+    /* En-tête principal : compact, juste un trait */
+    .doc-header { border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: flex-end; flex-shrink: 0; }
+    .doc-header h1 { font-family: Georgia, "Times New Roman", serif; font-size: 20px; margin: 0 0 2px 0; color: #000; font-weight: bold; }
+    .doc-header .sub { font-size: 10px; color: #333; }
+    .doc-header .right { text-align: right; }
+    .doc-header .badge { display: inline-block; background: #fff; color: #000; padding: 3px 8px; border: 1.5px solid #000; border-radius: 3px; font-weight: bold; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+
+    /* Bandeau de catégorie : double bordure, pas de fond */
+    .cat-banner { border: 2.5px double #000; padding: 6px 12px; margin: 0 0 8px 0; display: flex; justify-content: space-between; align-items: center; background: #fff; flex-shrink: 0; }
+    .cat-banner .cat-name { font-family: Georgia, serif; font-size: 16px; font-weight: bold; text-transform: uppercase; letter-spacing: 1.2px; color: #000; }
+    .cat-banner .cat-count { font-size: 11px; font-weight: bold; color: #000; padding: 2px 6px; border: 1px solid #000; }
+
+    /* Tableaux : empêcher absolument les coupures */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 6px;
+      border: 1.5px solid #000;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    thead { display: table-header-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    th { text-align: left; font-size: 9px; text-transform: uppercase; letter-spacing: 0.5px; padding: 4px 6px; background: #fff; color: #000; font-weight: bold; border-bottom: 1.5px solid #000; }
+    th.num { text-align: right; }
+    th.center { text-align: center; }
+    td { padding: 5px 6px; border-bottom: 0.5px solid #ccc; vertical-align: middle; color: #000; }
+    td.qty { text-align: right; font-weight: bold; font-size: 13px; font-variant-numeric: tabular-nums; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
+    td.center { text-align: center; }
+
+    /* Colonne TOTAL : bordure épaisse, pas de fond */
+    th.total-col { font-weight: bold; border-left: 2px solid #000; }
+    td.total-col { font-weight: 900; border-left: 2px solid #000; }
+    td.total-col.qty { font-size: 16px; font-weight: 900; }
+
+    /* Ligne TOTAL en bas */
+    .total-row td { border-top: 2px solid #000; border-bottom: 1.5px solid #000; padding-top: 6px; padding-bottom: 6px; font-weight: bold; font-size: 12px; background: #fff !important; color: #000 !important; }
+    .total-row td.qty { font-size: 16px; font-weight: 900; }
+    .total-row td.total-col.qty { font-size: 19px; font-weight: 900; }
+
+    .checkbox { display: inline-block; width: 12px; height: 12px; border: 1.2px solid #000; border-radius: 2px; vertical-align: middle; background: #fff; }
+
+    /* spacer désactivé */
+    .spacer { display: none; }
+
+    /* Signatures avec grand espace au-dessus pour avoir de la place pour les initiales */
+    .signature {
+      margin-top: 60mm;
+      display: flex;
+      gap: 30px;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    .signature > div { flex: 1; border-top: 1px solid #000; padding-top: 4px; font-size: 10px; color: #555; text-align: center; min-height: 20px; }
+
+    /* Footer caché */
+    .footer { display: none; }
+
+    .empty-store { color: #666; font-style: italic; padding: 8px; }
+
+    /* === MODES ADAPTATIFS plus aggressifs === */
+    /* Mode "compact" : 8 à 14 produits */
+    .doc.compact .doc-header h1 { font-size: 17px; }
+    .doc.compact .cat-banner { padding: 4px 10px; margin-bottom: 6px; }
+    .doc.compact .cat-banner .cat-name { font-size: 14px; }
+    .doc.compact th { padding: 3px 5px; font-size: 8.5px; }
+    .doc.compact td { padding: 3.5px 5px; font-size: 10.5px; }
+    .doc.compact td.qty { font-size: 12px; }
+    .doc.compact td.total-col.qty { font-size: 14px; }
+    .doc.compact .total-row td { padding-top: 4px; padding-bottom: 4px; font-size: 11px; }
+    .doc.compact .total-row td.total-col.qty { font-size: 17px; }
+
+    /* Mode "dense" : 15 à 22 produits */
+    .doc.dense { padding: 3mm 5mm; }
+    .doc.dense .doc-header { padding-bottom: 4px; margin-bottom: 6px; }
+    .doc.dense .doc-header h1 { font-size: 15px; }
+    .doc.dense .doc-header .sub { font-size: 9px; }
+    .doc.dense .cat-banner { padding: 3px 8px; margin-bottom: 5px; }
+    .doc.dense .cat-banner .cat-name { font-size: 12px; letter-spacing: 0.8px; }
+    .doc.dense .cat-banner .cat-count { font-size: 9px; padding: 1px 4px; }
+    .doc.dense th { padding: 2.5px 4px; font-size: 8px; letter-spacing: 0.3px; }
+    .doc.dense td { padding: 2.5px 4px; font-size: 9.5px; }
+    .doc.dense td.qty { font-size: 10px; }
+    .doc.dense td.num { font-size: 9.5px; }
+    .doc.dense td.total-col.qty { font-size: 12px; }
+    .doc.dense .total-row td { padding-top: 3px; padding-bottom: 3px; font-size: 9.5px; }
+    .doc.dense .total-row td.total-col.qty { font-size: 14px; }
+    .doc.dense .checkbox { width: 9px; height: 9px; border-width: 1px; }
+
+    /* Mode "ultra-dense" : 23+ produits */
+    .doc.ultra { padding: 2mm 4mm; }
+    .doc.ultra .doc-header { padding-bottom: 3px; margin-bottom: 4px; }
+    .doc.ultra .doc-header h1 { font-size: 13px; }
+    .doc.ultra .doc-header .sub { font-size: 8px; }
+    .doc.ultra .doc-header .badge { padding: 2px 6px; font-size: 8px; }
+    .doc.ultra .cat-banner { padding: 2px 6px; margin-bottom: 4px; border-width: 2px; }
+    .doc.ultra .cat-banner .cat-name { font-size: 11px; letter-spacing: 0.5px; }
+    .doc.ultra .cat-banner .cat-count { font-size: 8px; padding: 1px 3px; }
+    .doc.ultra th { padding: 1.5px 3px; font-size: 7.5px; letter-spacing: 0; }
+    .doc.ultra td { padding: 1.5px 3px; font-size: 8.5px; }
+    .doc.ultra td.qty { font-size: 9px; }
+    .doc.ultra td.num { font-size: 8.5px; }
+    .doc.ultra td.total-col.qty { font-size: 10.5px; }
+    .doc.ultra .total-row td { padding-top: 2px; padding-bottom: 2px; font-size: 8.5px; }
+    .doc.ultra .total-row td.total-col.qty { font-size: 12px; }
+    .doc.ultra .checkbox { width: 8px; height: 8px; border-width: 1px; }
+
+    /* Mode paysage automatique pour bons de production avec beaucoup de produits */
+    .doc.landscape { page-break-after: always; }
+    @page :landscape { size: A4 landscape; margin: 8mm; }
+
+    @media print {
+      body { padding: 0; }
+      .doc { page-break-after: always; }
+      .doc:last-child { page-break-after: auto; }
+    }
+`;
+function getDensityClass(rowCount) {
+  if (rowCount <= 7) return '';
+  if (rowCount <= 14) return 'compact';
+  if (rowCount <= 22) return 'dense';
+  return 'ultra';
+}
+
+function printHTML(title, body, css) {
+  const html = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHTML(title)}</title><style>${css || PRINT_CSS}</style></head><body>${body}<script>window.onload=function(){setTimeout(function(){try{window.print();}catch(e){}},400);};<\/script></body></html>`;
   const blob = new Blob([html], { type: 'text/html' });
   const url = URL.createObjectURL(blob);
   const w = window.open(url, '_blank');
@@ -435,10 +927,11 @@ function App() {
   const login = (r) => { setRole(r); try { localStorage.setItem('noel_role', JSON.stringify(r)); } catch (e) {} };
   const logout = () => { setRole(null); try { localStorage.removeItem('noel_role'); } catch (e) {} };
 
+  const [settings, setSettings] = useSettings();
   if (!role) return <LoginScreen onLogin={login} />;
-  if (role === 'chef') return <ChefView onLogout={logout} />;
+  if (role === 'chef') return <ChefView onLogout={logout} settings={settings} setSettings={setSettings} />;
   if (!STORE_BY_NAME[role]) return <LoginScreen onLogin={login} />;
-  return <StoreView storeName={role} onLogout={logout} />;
+  return <StoreView storeName={role} onLogout={logout} settings={settings} />;
 }
 
 // ============ CONNEXION ============
@@ -541,10 +1034,10 @@ function Header({ title, subtitle, color, onLogout, children }) {
 
 function Tabs({ tabs, active, onChange }) {
   return (
-    <div className="flex gap-1 p-1 rounded-xl" style={{ background: 'rgba(229,221,200,0.15)' }}>
+    <div className="flex gap-1 p-1 rounded-xl overflow-x-auto" style={{ background: 'rgba(229,221,200,0.15)' }}>
       {tabs.map(t => (
         <button key={t.id} onClick={() => onChange(t.id)}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-lg text-sm font-bold transition-all"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-lg text-sm font-bold transition-all whitespace-nowrap"
           style={active === t.id ? { background: SIMONE_CREAM, color: SIMONE_GREEN } : { color: SIMONE_CREAM }}>
           {t.icon}{t.label}
           {t.badge > 0 && <span className="ml-1 px-1.5 rounded-full text-[11px]" style={{ background: NOEL_RED, color: '#fff' }}>{t.badge}</span>}
@@ -555,7 +1048,7 @@ function Tabs({ tabs, active, onChange }) {
 }
 
 // ============ VUE BOUTIQUE ============
-function StoreView({ storeName, onLogout }) {
+function StoreView({ storeName, onLogout, settings }) {
   const store = STORE_BY_NAME[storeName];
   const { orders, loading, error, reload } = useOrders();
   const [tab, setTab] = useState('new');
@@ -582,11 +1075,11 @@ function StoreView({ storeName, onLogout }) {
       {confirmed ? (
         <Confirmation order={confirmed} onNew={() => { setConfirmed(null); setTab('new'); setFormKey(k => k + 1); }} onList={() => { setConfirmed(null); setTab('list'); }} />
       ) : editing ? (
-        <OrderForm key={'edit-' + editing.id} storeName={storeName} existing={editing} onSaved={afterSave} onCancel={() => setEditing(null)} />
+        <OrderForm key={'edit-' + editing.id} storeName={storeName} existing={editing} settings={settings} onSaved={afterSave} onCancel={() => setEditing(null)} />
       ) : tab === 'new' ? (
-        <OrderForm key={'new-' + formKey} storeName={storeName} onSaved={afterSave} />
+        <OrderForm key={'new-' + formKey} storeName={storeName} settings={settings} onSaved={afterSave} />
       ) : (
-        <OrdersList orders={mine} loading={loading} onEdit={setEditing} onChanged={reload} />
+        <OrdersList orders={mine} loading={loading} onEdit={setEditing} onChanged={reload} settings={settings} />
       )}
     </div>
   );
@@ -602,7 +1095,7 @@ function ErrorBanner({ message }) {
 }
 
 // ============ FORMULAIRE DE COMMANDE ============
-function OrderForm({ storeName, existing, onSaved, onCancel }) {
+function OrderForm({ storeName, existing, onSaved, onCancel, settings, isChef }) {
   const [items, setItems] = useState(existing?.items || {});
   const [clientNom, setClientNom] = useState(existing?.clientNom || '');
   const [clientTel, setClientTel] = useState(existing?.clientTel || '');
@@ -631,9 +1124,16 @@ function OrderForm({ storeName, existing, onSaved, onCancel }) {
     if (!clientNom.trim()) e.clientNom = 'Nom obligatoire';
     if (phoneDigits(clientTel).length < 6) e.clientTel = 'Téléphone obligatoire';
     if (!dateRetrait) e.dateRetrait = 'Date obligatoire';
-    const blocked = Object.keys(items).filter(sku => !isSkuAllowedOn(sku, dateRetrait));
+    // Produits bloqués (indisponible, date galettes, délai) : seules les quantités AJOUTÉES sont contrôlées
+    const blocked = Object.keys(items).filter(sku => {
+      const before = (existing && existing.dateRetrait === dateRetrait && existing.items[sku]) || 0;
+      return items[sku] > before && productBlockReason(sku, dateRetrait, settings);
+    });
     if (blocked.length > 0) {
-      e.items = `Galettes & Rois : retrait à partir du ${formatDate(CAT_MIN_DATE["Galettes & Rois"])} uniquement. Choisissez cette date, ou faites une commande séparée pour les galettes.`;
+      e.items = blocked.map(sku => `${PRODUCT_BY_SKU[sku].name} : ${productBlockReason(sku, dateRetrait, settings)}`).join(' · ');
+    }
+    if (!isChef && isCutoffPassed(dateRetrait, settings)) {
+      e.dateRetrait = `Heure limite dépassée : les commandes pour le ${formatDate(dateRetrait)} étaient possibles jusqu'à la veille ${cutoffLabel(settings)}.`;
     }
     if (paye !== true) e.paye = 'Paiement non encaissé : la commande ne peut pas être validée';
     if (prisPar.trim().length < 2) e.prisPar = 'Initiales obligatoires (2 lettres minimum)';
@@ -679,7 +1179,7 @@ function OrderForm({ storeName, existing, onSaved, onCancel }) {
       <section className={`bg-white rounded-2xl border-2 p-3 mb-4 ${errors.items ? 'border-red-300' : 'border-stone-200'}`}>
         {errors.items && <div className="text-sm text-red-600 font-medium mb-2 px-1">{errors.items}</div>}
         {CATS.map(cat => {
-          const list = PRODUCTS.filter(p => p.cat === cat && (p.actif || items[p.sku]));
+          const list = PRODUCTS.filter(p => p.cat === cat && ((p.actif && !isDisabledSku(p.sku, settings)) || items[p.sku]));
           if (list.length === 0) return null;
           return (
             <div key={cat} className="mb-2">
@@ -687,13 +1187,14 @@ function OrderForm({ storeName, existing, onSaved, onCancel }) {
               <div className="divide-y divide-stone-100">
                 {list.map(p => {
                   const q = items[p.sku] || 0;
-                  const allowed = isSkuAllowedOn(p.sku, dateRetrait);
+                  const reason = productBlockReason(p.sku, dateRetrait, settings);
+                  const allowed = !reason;
                   return (
                     <div key={p.sku} className={`flex items-center gap-2 py-2 px-1 rounded-lg ${!allowed && q > 0 ? 'bg-red-50' : q > 0 ? 'bg-amber-50' : ''} ${!allowed && q === 0 ? 'opacity-50' : ''}`}>
                       <div className="flex-1 min-w-0">
                         <div className="font-bold text-stone-800 text-[15px] leading-tight">{p.name}</div>
                         <div className="text-xs text-stone-500">{p.detail ? p.detail + ' · ' : ''}{euro(p.price)}</div>
-                        {!allowed && <div className="text-[11px] font-bold text-red-700">Retrait à partir du {formatDateShort(minDateFor(p.sku))} {minDateFor(p.sku).slice(0, 4)}</div>}
+                        {!allowed && <div className="text-[11px] font-bold text-red-700">{reason}</div>}
                       </div>
                       <button onClick={() => setQty(p.sku, q - 1)} disabled={q === 0}
                         className="w-11 h-11 rounded-xl bg-stone-100 flex items-center justify-center disabled:opacity-30 active:scale-90">
@@ -750,7 +1251,8 @@ function OrderForm({ storeName, existing, onSaved, onCancel }) {
             <input type="date" value={dateRetrait} min="2026-12-01" max="2027-01-31" onChange={e => setDateRetrait(e.target.value)}
               className={inputCls(errors.dateRetrait) + ' mt-2'} />
           )}
-          <div className="text-xs text-stone-500 mt-1">{formatDate(dateRetrait)}</div>
+          <div className="text-xs text-stone-500 mt-1">{formatDate(dateRetrait)}{settings.cutoffEnabled && !isChef && dateRetrait && !isCutoffPassed(dateRetrait, settings) ? ` · commandes jusqu'au ${formatDate(isoDate(cutoffDeadline(dateRetrait, settings)))} ${cutoffLabel(settings)}` : ''}</div>
+          {errors.dateRetrait && <div className="text-xs text-red-600 mt-1 font-bold flex items-center gap-1"><Lock className="w-3 h-3" />{errors.dateRetrait}</div>}
         </div>
       </section>
 
@@ -854,7 +1356,7 @@ function Confirmation({ order, onNew, onList }) {
 }
 
 // ============ LISTE DES COMMANDES ============
-function OrdersList({ orders, loading, onEdit, onChanged, showStore, defaultFilter, hideFilters }) {
+function OrdersList({ orders, loading, onEdit, onChanged, showStore, defaultFilter, hideFilters, settings, isChef }) {
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState(defaultFilter || 'active');
   const [cancelInitials, setCancelInitials] = useState('');
@@ -966,9 +1468,15 @@ function OrdersList({ orders, loading, onEdit, onChanged, showStore, defaultFilt
                     className={`py-3 flex flex-col items-center gap-1 border-l border-stone-100 ${o.statut === 'retiree' ? 'text-stone-500' : 'text-stone-800'}`}>
                     <CheckCircle2 className="w-4 h-4" />{o.statut === 'retiree' ? 'Pas retirée' : 'Retirée'}
                   </button>
-                  <button onClick={() => onEdit(o)} className="py-3 flex flex-col items-center gap-1 border-l border-stone-100 text-amber-800">
-                    <Edit3 className="w-4 h-4" />Modifier
-                  </button>
+                  {!isChef && settings && isCutoffPassed(o.dateRetrait, settings) ? (
+                    <div className="py-3 flex flex-col items-center gap-1 border-l border-stone-100 text-stone-400" title="Heure limite dépassée">
+                      <Lock className="w-4 h-4" />Verrouillée
+                    </div>
+                  ) : (
+                    <button onClick={() => onEdit(o)} className="py-3 flex flex-col items-center gap-1 border-l border-stone-100 text-amber-800">
+                      <Edit3 className="w-4 h-4" />Modifier
+                    </button>
+                  )}
                   <button onClick={() => openCancel(o)} className="py-3 flex flex-col items-center gap-1 border-l border-stone-100 text-red-600">
                     <X className="w-4 h-4" />Annuler
                   </button>
@@ -1029,7 +1537,7 @@ function OrdersList({ orders, loading, onEdit, onChanged, showStore, defaultFilt
 }
 
 // ============ VUE CHEF ============
-function ChefView({ onLogout }) {
+function ChefView({ onLogout, settings, setSettings }) {
   const { orders, loading, error, reload } = useOrders();
   const [tab, setTab] = useState('produits');
   const [dateFilter, setDateFilter] = useState(() => {
@@ -1051,7 +1559,7 @@ function ChefView({ onLogout }) {
     return (
       <div className="min-h-screen" style={{ background: '#FAF6EC' }}>
         <Header title={`Modifier n° ${editing.numero}`} subtitle={editing.boutique} onLogout={() => setEditing(null)} />
-        <OrderForm storeName={editing.boutique} existing={editing} onSaved={() => { setEditing(null); reload(); }} onCancel={() => setEditing(null)} />
+        <OrderForm storeName={editing.boutique} existing={editing} settings={settings} isChef onSaved={() => { setEditing(null); reload(); }} onCancel={() => setEditing(null)} />
       </div>
     );
   }
@@ -1064,13 +1572,19 @@ function ChefView({ onLogout }) {
           { id: 'boutiques', label: 'Boutiques', icon: <Store className="w-4 h-4" /> },
           { id: 'commandes', label: 'Cdes', icon: <ClipboardList className="w-4 h-4" /> },
           { id: 'annulees', label: 'Annul.', icon: <X className="w-4 h-4" />, badge: orders.filter(o => o.statut === 'annulee').length },
+          { id: 'facturation', label: 'Facturation', icon: <FileText className="w-4 h-4" /> },
+          { id: 'parametres', label: 'Paramètres', icon: <Settings className="w-4 h-4" /> },
         ]} />
       </Header>
 
       {error && <ErrorBanner message={error} />}
 
       <div className="max-w-3xl mx-auto px-3 pt-4 pb-16">
-        {tab === 'annulees' ? (
+        {tab === 'parametres' ? (
+          <ChefSettingsView settings={settings} setSettings={setSettings} />
+        ) : tab === 'facturation' ? (
+          <ChefBillingView orders={orders} settings={settings} loading={loading} />
+        ) : tab === 'annulees' ? (
           <ChefCancelledView orders={orders} onEdit={setEditing} onChanged={reload} />
         ) : (<>
         {/* Filtre date : calendrier */}
@@ -1131,7 +1645,7 @@ function ChefView({ onLogout }) {
                 </button>
               ))}
             </div>
-            <OrdersList orders={byDate.filter(o => storeFilter === 'ALL' || o.boutique === storeFilter)} loading={false} onEdit={setEditing} onChanged={reload} showStore />
+            <OrdersList orders={byDate.filter(o => storeFilter === 'ALL' || o.boutique === storeFilter)} loading={false} onEdit={setEditing} onChanged={reload} showStore isChef settings={settings} />
           </>
         )}
         </>)}
@@ -1169,7 +1683,7 @@ function ChefCancelledView({ orders, onEdit, onChanged }) {
           );
         })}
       </div>
-      <OrdersList key={store} orders={list} loading={false} onEdit={onEdit} onChanged={onChanged} showStore defaultFilter="annulee" hideFilters />
+      <OrdersList key={store} orders={list} loading={false} onEdit={onEdit} onChanged={onChanged} showStore defaultFilter="annulee" hideFilters isChef />
     </div>
   );
 }
@@ -1271,6 +1785,465 @@ function ChefStoresView({ agg, orders }) {
     </div>
   );
 }
+
+// ============ CHEF — FACTURATION ============
+function ChefBillingView({ orders, settings, loading }) {
+  const [month, setMonth] = useState(() => {
+    const t = new Date();
+    return t < new Date(2026, 11, 1) ? new Date(2026, 11, 1) : new Date(t.getFullYear(), t.getMonth(), 1);
+  });
+  const [selectedStore, setSelectedStore] = useState("ALL");
+  const billing = useMemo(() => computeBilling(orders, month, settings), [orders, month, settings]);
+  const grandTotalAmount = Object.values(billing.storeTotals).reduce((s, x) => s + x.amount, 0);
+  const grandTotalQty = Object.values(billing.storeTotals).reduce((s, x) => s + x.qty, 0);
+  const navMonth = (d) => setMonth(new Date(month.getFullYear(), month.getMonth() + d, 1));
+
+  const detailByCategory = useMemo(() => {
+    if (selectedStore === "ALL") return {};
+    const byCat = {};
+    Object.entries(billing.perStore[selectedStore] || {}).forEach(([sku, qty]) => {
+      const p = PRODUCT_BY_SKU[sku]; if (!p) return;
+      const unitPrice = getCessionPrice(sku, settings);
+      if (!byCat[p.cat]) byCat[p.cat] = [];
+      byCat[p.cat].push({ ...p, qty, unitPrice, amount: (unitPrice || 0) * qty });
+    });
+    return byCat;
+  }, [billing, selectedStore, settings]);
+
+  const st = selectedStore !== "ALL" ? billing.storeTotals[selectedStore] : null;
+  const tva = (settings.tvaRate ?? 2.1) / 100;
+
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between gap-2 bg-white rounded-xl border border-stone-200 p-3">
+        <button onClick={() => navMonth(-1)} className="p-2 hover:bg-stone-100 rounded-lg"><ChevronLeft className="w-5 h-5" /></button>
+        <div className="flex-1 text-center">
+          <div className="text-[10px] uppercase tracking-widest text-stone-400">Récapitulatif facturation</div>
+          <div className="font-serif font-bold text-xl text-stone-800">{MONTHS_FR[month.getMonth()]} {month.getFullYear()}</div>
+        </div>
+        <button onClick={() => navMonth(1)} className="p-2 hover:bg-stone-100 rounded-lg"><ChevronRight className="w-5 h-5" /></button>
+      </div>
+
+      {billing.missing.length > 0 && (
+        <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm flex gap-2">
+          <AlertCircle className="w-5 h-5 flex-shrink-0" />
+          <div><strong>Coût non renseigné</strong> pour : {billing.missing.map(sku => PRODUCT_BY_SKU[sku].name).join(', ')}. Ces produits sont comptés à 0 € tant que le coût n'est pas saisi dans <strong>Paramètres → Prix de cession</strong>.</div>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="flex items-center justify-center py-24"><Loader2 className="w-8 h-8 animate-spin text-amber-700" /></div>
+      ) : grandTotalQty === 0 ? (
+        <div className="bg-white rounded-xl border border-stone-200 p-12 text-center">
+          <FileText className="w-12 h-12 text-stone-300 mx-auto mb-4" />
+          <div className="text-stone-500">Aucune commande de Noël sur ce mois.</div>
+        </div>
+      ) : (
+        <>
+          <div className="mb-4 bg-gradient-to-br from-amber-700 to-amber-900 text-amber-50 rounded-xl p-5 shadow-lg">
+            <div className="flex items-center justify-between flex-wrap gap-4">
+              <div>
+                <div className="text-xs uppercase tracking-widest text-amber-100/70">Total du mois (prix de cession HT)</div>
+                <div className="font-serif text-3xl font-bold mt-1">{grandTotalAmount.toFixed(2)}€</div>
+                <div className="text-sm text-amber-100/80 mt-1">{grandTotalQty} unités livrées</div>
+              </div>
+              <button onClick={() => exportMonthlyExcel(month, billing, settings)}
+                className="flex items-center gap-2 px-4 py-2.5 bg-amber-50 hover:bg-white text-amber-900 rounded-lg font-medium text-sm shadow-sm">
+                <Download className="w-4 h-4" /> Export Excel
+              </button>
+            </div>
+          </div>
+
+          <div className="mb-4 bg-white rounded-xl border border-stone-200 p-3">
+            <div className="text-xs uppercase tracking-widest text-stone-400 mb-3 px-2">Facturation par magasin</div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              <button onClick={() => setSelectedStore("ALL")}
+                className={`px-3 py-2 rounded-lg text-sm font-medium ${selectedStore === "ALL" ? 'bg-stone-800 text-amber-50' : 'bg-stone-100 text-stone-600'}`}>Vue d'ensemble</button>
+              {STORES.map(s => (
+                <button key={s.name} onClick={() => setSelectedStore(s.name)}
+                  className={`px-3 py-2 rounded-lg text-sm font-medium ${selectedStore === s.name ? 'bg-amber-700 text-amber-50' : 'bg-stone-100 text-stone-600'}`}>{s.name}</button>
+              ))}
+            </div>
+          </div>
+
+          {selectedStore === "ALL" ? (
+            <div className="grid sm:grid-cols-2 gap-3">
+              {STORES.map(s => {
+                const t = billing.storeTotals[s.name];
+                const ratio = grandTotalAmount > 0 ? (t.amount / grandTotalAmount * 100) : 0;
+                return (
+                  <button key={s.name} onClick={() => setSelectedStore(s.name)} className="bg-white rounded-xl border-2 border-stone-200 hover:border-amber-400 p-4 text-left">
+                    <div className="flex items-center justify-between mb-2">
+                      <div className="flex items-center gap-2"><Store className="w-5 h-5" style={{ color: s.color }} /><span className="font-bold text-stone-800">{s.name}</span></div>
+                      <span className="text-xs text-stone-500">{ratio.toFixed(1)}%</span>
+                    </div>
+                    <div className="font-serif text-3xl font-bold text-stone-800">{t.amount.toFixed(2)}€</div>
+                    <div className="text-sm text-stone-500 mt-1">{t.qty} unités · {t.ordersCount} commande{t.ordersCount > 1 ? 's' : ''}</div>
+                    <div className="mt-3 h-2 bg-stone-100 rounded-full overflow-hidden"><div className="h-full bg-amber-600 rounded-full" style={{ width: `${ratio}%` }}></div></div>
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
+              <div className="bg-stone-50 border-b border-stone-200 px-4 py-3 flex items-center justify-between flex-wrap gap-3">
+                <div className="flex items-center gap-3">
+                  <Store className="w-6 h-6 text-amber-700" />
+                  <div>
+                    <h3 className="font-serif font-bold text-stone-800 text-lg">{selectedStore}</h3>
+                    <div className="text-xs text-stone-500">{MONTHS_FR[month.getMonth()]} {month.getFullYear()} · {st.ordersCount} commande{st.ordersCount > 1 ? 's' : ''}</div>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="font-serif text-2xl font-bold text-stone-800">{st.amount.toFixed(2)}€</div>
+                  <div className="text-xs text-stone-500">{st.qty} unités</div>
+                </div>
+              </div>
+
+              {Object.keys(detailByCategory).length === 0 ? (
+                <div className="p-12 text-center text-stone-500">Aucune commande pour ce magasin sur le mois.</div>
+              ) : (
+                CATS.filter(c => detailByCategory[c]).map(cat => {
+                  const list = detailByCategory[cat].sort((a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }));
+                  const catTotal = list.reduce((s, p) => s + p.amount, 0);
+                  return (
+                    <div key={cat}>
+                      <div className="bg-stone-50/50 px-4 py-2 border-b border-stone-100 flex items-center justify-between">
+                        <span className="text-xs uppercase tracking-widest text-stone-500 font-medium">{cat}</span>
+                        <span className="text-sm font-bold text-stone-700">{catTotal.toFixed(2)}€</span>
+                      </div>
+                      <table className="w-full"><tbody>
+                        {list.map((p, idx) => (
+                          <tr key={p.sku} className={idx % 2 === 0 ? 'bg-white' : 'bg-stone-50/30'}>
+                            <td className="px-4 py-2.5"><div className="font-medium text-stone-800 text-sm">{p.name}</div></td>
+                            <td className="px-2 py-2.5 text-right text-sm whitespace-nowrap">
+                              {p.unitPrice === null
+                                ? <span className="text-amber-700 font-bold">{p.qty} × coût ?</span>
+                                : <span className="text-stone-500">{p.qty} × {p.unitPrice.toFixed(2)}€</span>}
+                            </td>
+                            <td className="px-4 py-2.5 text-right font-bold text-stone-800 whitespace-nowrap">{p.amount.toFixed(2)}€</td>
+                          </tr>
+                        ))}
+                      </tbody></table>
+                    </div>
+                  );
+                })
+              )}
+
+              <div className="px-4 py-3 border-t border-stone-200 text-sm space-y-1">
+                <div className="flex justify-between"><span>Total HT</span><span>{st.amount.toFixed(2)} €</span></div>
+                <div className="flex justify-between"><span>Marge opérationnelle (10%)</span><span>{(st.amount * 0.10).toFixed(2)} €</span></div>
+                <div className="flex justify-between"><span>TVA {String(settings.tvaRate ?? 2.1).replace('.', ',')}%</span><span>{(st.amount * 1.10 * tva).toFixed(2)} €</span></div>
+              </div>
+              <div className="bg-stone-800 text-amber-50 px-4 py-3 flex items-center justify-between">
+                <div className="font-serif font-bold">Total TTC à facturer</div>
+                <div className="font-serif text-2xl font-bold">{(st.amount * 1.10 * (1 + tva)).toFixed(2)}€</div>
+              </div>
+              <div className="p-3 bg-stone-50 border-t border-stone-200 flex justify-end">
+                <button onClick={() => printMonthlyInvoice(month, selectedStore, billing.perStore[selectedStore] || {}, st, settings, st.ordersCount)}
+                  className="flex items-center gap-2 px-4 py-2 bg-amber-700 hover:bg-amber-800 text-amber-50 rounded-lg text-sm font-medium shadow-sm">
+                  <Printer className="w-4 h-4" /> Imprimer la facture
+                </button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+// ============ CHEF — PARAMÈTRES (mêmes réglages que l'app boutique) ============
+function ChefSettingsView({ settings, setSettings }) {
+  const [draft, setDraft] = useState(settings);
+  const [saving, setSaving] = useState(false);
+  const [savedFlag, setSavedFlag] = useState(false);
+  const [saveError, setSaveError] = useState(null);
+  const [activeCat, setActiveCat] = useState(CATS[0]);
+  const [availActiveCat, setAvailActiveCat] = useState(CATS[0]);
+
+  useEffect(() => { setDraft(settings); }, [settings]);
+  const isDirty = JSON.stringify(draft) !== JSON.stringify(settings);
+
+  const save = async () => {
+    setSaving(true); setSaveError(null);
+    try {
+      await saveSettings(draft);
+      setSettings(draft);
+      setSavedFlag(true);
+      setTimeout(() => setSavedFlag(false), 2000);
+    } catch (e) { setSaveError(e.message); }
+    setSaving(false);
+  };
+  const reset = () => setDraft(settings);
+
+  const updateCessionPrice = (sku, value) => {
+    const n = { ...draft.cessionPrices };
+    if (value === "" || value === null) delete n[sku];
+    else { const num = parseFloat(String(value).replace(',', '.')); if (!isNaN(num) && num >= 0) n[sku] = num; }
+    setDraft({ ...draft, cessionPrices: n });
+  };
+  const updateInfo = (store, field, value) => {
+    const info = { ...(draft.storeBusinessInfo || {}) };
+    info[store] = { ...(info[store] || {}), [field]: value };
+    setDraft({ ...draft, storeBusinessInfo: info });
+  };
+
+  const disabledSet = new Set(draft.disabledSkus || []);
+  const toggleProductDisabled = (sku) => {
+    const n = new Set(disabledSet);
+    n.has(sku) ? n.delete(sku) : n.add(sku);
+    setDraft({ ...draft, disabledSkus: Array.from(n) });
+  };
+  const setCategoryDisabled = (cat, makeDisabled) => {
+    const n = new Set(disabledSet);
+    PRODUCTS.filter(p => p.cat === cat).forEach(p => makeDisabled ? n.add(p.sku) : n.delete(p.sku));
+    setDraft({ ...draft, disabledSkus: Array.from(n) });
+  };
+  const setProductLead = (sku, hours) => {
+    const n = { ...(draft.productLeadTimes || {}) };
+    if (!hours || hours === 24) delete n[sku]; else n[sku] = hours;
+    setDraft({ ...draft, productLeadTimes: n });
+  };
+  const applyLeadToAll = (hours) => {
+    const n = {};
+    if (hours === 48) PRODUCTS.forEach(p => { n[p.sku] = 48; });
+    setDraft({ ...draft, productLeadTimes: n });
+  };
+  const leadCount24 = PRODUCTS.filter(p => ((draft.productLeadTimes || {})[p.sku] || 24) === 24).length;
+  const leadCount48 = PRODUCTS.length - leadCount24;
+  const missingCount = PRODUCTS.filter(p => getCessionPrice(p.sku, draft) === null).length;
+
+  const card = "bg-white rounded-xl border border-stone-200 overflow-hidden";
+  const cardHead = "bg-stone-50 border-b border-stone-200 px-4 py-3 flex items-center gap-2";
+  const inputCls = "w-full px-3 py-2 border border-stone-300 rounded-lg outline-none focus:border-amber-400 text-sm";
+
+  return (
+    <div className="space-y-5 pb-32">
+      <div className="bg-gradient-to-br from-stone-800 to-stone-900 text-amber-50 rounded-xl p-5 shadow-lg flex items-center gap-4">
+        <Settings className="w-10 h-10 text-amber-50/40" />
+        <div>
+          <div className="font-serif text-2xl font-bold">Paramètres</div>
+          <div className="text-sm text-amber-100/70">Heure limite, disponibilité, délais et coûts de cession — commandes de Noël</div>
+        </div>
+      </div>
+
+      {/* RAISONS SOCIALES */}
+      <div className={card}>
+        <div className={cardHead}><FileText className="w-5 h-5 text-stone-600" /><h3 className="font-serif font-bold text-stone-800">Raisons sociales & coordonnées</h3></div>
+        <div className="p-4 space-y-4">
+          <p className="text-sm text-stone-600">Ces informations apparaissent sur les factures. Le <strong>centre émetteur</strong> apparaît en en-tête comme expéditeur, le magasin destinataire comme client.</p>
+          {STORES.map(s => {
+            const info = (draft.storeBusinessInfo && draft.storeBusinessInfo[s.name]) || {};
+            const isEmitter = (draft.emitterStore || "PORT") === s.name;
+            return (
+              <div key={s.name} className={`border-2 rounded-lg p-3 ${isEmitter ? 'border-amber-400 bg-amber-50/40' : 'border-stone-200 bg-stone-50/40'}`}>
+                <div className="flex items-center gap-2 mb-2">
+                  <Store className="w-4 h-4 text-stone-600" /><span className="font-bold text-stone-800">{s.name}</span>
+                  {isEmitter && <span className="px-2 py-0.5 bg-amber-700 text-amber-50 rounded text-[10px] font-bold uppercase tracking-wider">Émetteur</span>}
+                </div>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  <div><label className="block text-xs font-medium text-stone-600 mb-1">Raison sociale</label>
+                    <input type="text" value={info.socialName || ""} onChange={e => updateInfo(s.name, 'socialName', e.target.value)} placeholder="Ex. SAS SIMONE" className={inputCls} /></div>
+                  <div><label className="block text-xs font-medium text-stone-600 mb-1">SIRET</label>
+                    <input type="text" value={info.siret || ""} onChange={e => updateInfo(s.name, 'siret', e.target.value)} placeholder="14 chiffres" className={inputCls} /></div>
+                  <div className="sm:col-span-2"><label className="block text-xs font-medium text-stone-600 mb-1">Adresse complète</label>
+                    <textarea rows={2} value={info.address || ""} onChange={e => updateInfo(s.name, 'address', e.target.value)} placeholder="Rue, code postal, ville" className={inputCls + " resize-none"} /></div>
+                  <div><label className="block text-xs font-medium text-stone-600 mb-1">N° TVA intracommunautaire</label>
+                    <input type="text" value={info.tvaNumber || ""} onChange={e => updateInfo(s.name, 'tvaNumber', e.target.value)} placeholder="FR XX XXX XXX XXX" className={inputCls} /></div>
+                </div>
+              </div>
+            );
+          })}
+          <div className="border-t border-stone-200 pt-3 space-y-3">
+            <div><label className="block text-xs font-medium text-stone-600 mb-1">Magasin émetteur (laboratoire qui facture)</label>
+              <select value={draft.emitterStore || "PORT"} onChange={e => setDraft({ ...draft, emitterStore: e.target.value })} className="px-3 py-2 border border-stone-300 rounded-lg text-sm">
+                {STORES.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
+              </select></div>
+            <div><label className="block text-xs font-medium text-stone-600 mb-1">Taux de TVA appliqué (%) — Réunion</label>
+              <input type="number" step="0.1" min="0" value={draft.tvaRate ?? 2.1} onChange={e => setDraft({ ...draft, tvaRate: parseFloat(e.target.value) || 0 })} className="w-32 px-3 py-2 border border-stone-300 rounded-lg text-sm" />
+              <span className="ml-2 text-xs text-stone-500">Taux réduit Réunion : 2,1%</span></div>
+          </div>
+        </div>
+      </div>
+
+      {/* HEURE LIMITE */}
+      <div className={card}>
+        <div className={cardHead}><Clock className="w-5 h-5 text-stone-600" /><h3 className="font-serif font-bold text-stone-800">Heure limite de commande</h3></div>
+        <div className="p-4 space-y-3">
+          <p className="text-sm text-stone-600">Au-delà de cette heure la veille du retrait, les boutiques ne peuvent plus prendre ni modifier de commande pour ce jour-là. Le chef garde la main.</p>
+          <label className="flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" checked={draft.cutoffEnabled} onChange={e => setDraft({ ...draft, cutoffEnabled: e.target.checked })} className="w-5 h-5 accent-amber-700" />
+            <span className="font-medium text-stone-800">Activer le verrouillage automatique par heure limite</span>
+          </label>
+          <div className={`flex items-center gap-3 flex-wrap ${!draft.cutoffEnabled ? 'opacity-40 pointer-events-none' : ''}`}>
+            <span className="text-sm text-stone-600">Heure limite (la veille) :</span>
+            <select value={draft.cutoffHour} onChange={e => setDraft({ ...draft, cutoffHour: parseInt(e.target.value, 10) })} className="px-3 py-2 border border-stone-300 rounded-lg font-medium">
+              {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{String(h).padStart(2, '0')}h</option>)}
+            </select>
+            <select value={draft.cutoffMinute} onChange={e => setDraft({ ...draft, cutoffMinute: parseInt(e.target.value, 10) })} className="px-3 py-2 border border-stone-300 rounded-lg font-medium">
+              {[0, 15, 30, 45].map(m => <option key={m} value={m}>{String(m).padStart(2, '0')}</option>)}
+            </select>
+          </div>
+          <div className="text-xs text-stone-500 bg-stone-50 p-3 rounded-lg">
+            <strong>Exemple :</strong> avec {cutoffLabel(draft)}, les commandes pour le jeudi 24 décembre sont possibles jusqu'au mercredi 23 décembre à {cutoffLabel(draft)}.
+          </div>
+        </div>
+      </div>
+
+      {/* DISPONIBILITÉ */}
+      <div className={card}>
+        <div className={cardHead + " justify-between flex-wrap"}>
+          <div className="flex items-center gap-2"><Package className="w-5 h-5 text-stone-600" /><h3 className="font-serif font-bold text-stone-800">Disponibilité des produits</h3></div>
+          {disabledSet.size > 0 && (
+            <button onClick={() => setDraft({ ...draft, disabledSkus: [] })} className="text-xs px-3 py-1.5 bg-emerald-100 rounded-lg font-medium text-emerald-800 flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5" /> Tout réactiver
+            </button>
+          )}
+        </div>
+        <div className="p-4 space-y-4">
+          <p className="text-sm text-stone-600">Désactivez les produits qui ne peuvent plus être pris en commande (rupture, quota atteint…). Les boutiques ne les voient plus. Les commandes déjà prises ne sont pas modifiées.</p>
+          <div className={`flex items-center gap-3 rounded-lg p-3 ${disabledSet.size > 0 ? 'bg-red-50 border border-red-200' : 'bg-emerald-50 border border-emerald-200'}`}>
+            {disabledSet.size > 0 ? <AlertCircle className="w-5 h-5 text-red-700" /> : <CheckCircle2 className="w-5 h-5 text-emerald-700" />}
+            <div className="font-bold text-stone-800 text-sm">
+              {disabledSet.size === 0 ? 'Tous les produits sont disponibles' : `${disabledSet.size} produit${disabledSet.size > 1 ? 's' : ''} indisponible${disabledSet.size > 1 ? 's' : ''} sur ${PRODUCTS.length}`}
+            </div>
+          </div>
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {CATS.map(cat => {
+              const n = PRODUCTS.filter(p => p.cat === cat && disabledSet.has(p.sku)).length;
+              return (
+                <button key={cat} onClick={() => setAvailActiveCat(cat)}
+                  className={`px-3 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${availActiveCat === cat ? 'bg-stone-800 text-amber-50' : 'bg-stone-100 text-stone-600'}`}>
+                  {cat}{n > 0 && <span className="ml-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-500 text-white">{n}</span>}
+                </button>
+              );
+            })}
+          </div>
+          {(() => {
+            const catP = PRODUCTS.filter(p => p.cat === availActiveCat);
+            const nd = catP.filter(p => disabledSet.has(p.sku)).length;
+            return (
+              <div className="flex gap-2 flex-wrap">
+                {nd < catP.length && <button onClick={() => setCategoryDisabled(availActiveCat, true)} className="text-xs px-3 py-2 bg-red-100 text-red-800 rounded-lg font-medium flex items-center gap-1.5"><Lock className="w-3.5 h-3.5" /> Désactiver toute la famille</button>}
+                {nd > 0 && <button onClick={() => setCategoryDisabled(availActiveCat, false)} className="text-xs px-3 py-2 bg-emerald-100 text-emerald-800 rounded-lg font-medium flex items-center gap-1.5"><Unlock className="w-3.5 h-3.5" /> Réactiver toute la famille</button>}
+              </div>
+            );
+          })()}
+          <div className="border border-stone-200 rounded-lg divide-y divide-stone-100">
+            {PRODUCTS.filter(p => p.cat === availActiveCat).map(p => {
+              const off = disabledSet.has(p.sku);
+              return (
+                <div key={p.sku} className={`flex items-center gap-3 p-3 ${off ? 'bg-red-50/50' : 'bg-white'}`}>
+                  <div className="flex-1 min-w-0">
+                    <div className={`font-medium text-sm ${off ? 'text-stone-400 line-through' : 'text-stone-800'}`}>{p.name}</div>
+                    <div className="text-xs text-stone-400">{p.sku}{p.detail ? ' · ' + p.detail : ''}</div>
+                  </div>
+                  <button onClick={() => toggleProductDisabled(p.sku)} className={`relative w-14 h-7 rounded-full flex-shrink-0 ${off ? 'bg-red-500' : 'bg-emerald-500'}`}>
+                    <span className={`absolute top-0.5 w-6 h-6 bg-white rounded-full shadow-md transition-all ${off ? 'left-0.5' : 'left-7'}`}></span>
+                  </button>
+                  <span className={`text-xs font-bold w-16 text-right ${off ? 'text-red-600' : 'text-emerald-600'}`}>{off ? 'INDISPO.' : 'Dispo.'}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* DÉLAIS */}
+      <div className={card}>
+        <div className={cardHead}><Clock className="w-5 h-5 text-stone-600" /><h3 className="font-serif font-bold text-stone-800">Délais minimum de commande</h3></div>
+        <div className="p-4 space-y-4">
+          <p className="text-sm text-stone-600">Délai minimum de préparation par produit. La boutique ne peut pas prendre la commande si la date de retrait est trop proche.</p>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3"><div className="text-xs uppercase tracking-widest text-amber-700">Délai 24h</div><div className="font-serif text-2xl font-bold text-amber-800">{leadCount24}</div><div className="text-xs text-amber-700">retrait dès le lendemain</div></div>
+            <div className="bg-red-50 border border-red-200 rounded-lg p-3"><div className="text-xs uppercase tracking-widest text-red-700">Délai 48h</div><div className="font-serif text-2xl font-bold text-red-800">{leadCount48}</div><div className="text-xs text-red-700">retrait dès le surlendemain</div></div>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button onClick={() => applyLeadToAll(24)} className="text-xs px-3 py-2 bg-amber-100 text-amber-800 rounded-lg font-medium flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> Tout passer en 24h</button>
+            <button onClick={() => applyLeadToAll(48)} className="text-xs px-3 py-2 bg-red-100 text-red-800 rounded-lg font-medium flex items-center gap-1.5"><Clock className="w-3.5 h-3.5" /> Tout passer en 48h</button>
+          </div>
+          <div className="border border-stone-200 rounded-lg divide-y divide-stone-100">
+            {PRODUCTS.map(p => {
+              const is48 = ((draft.productLeadTimes || {})[p.sku] || 24) === 48;
+              return (
+                <div key={p.sku} className={`flex items-center gap-3 p-3 ${is48 ? 'bg-red-50/40' : 'bg-amber-50/30'}`}>
+                  <div className="flex-1 min-w-0"><div className="font-medium text-sm text-stone-800">{p.name}</div><div className="text-xs text-stone-400">{p.sku}</div></div>
+                  <button onClick={() => setProductLead(p.sku, is48 ? 24 : 48)} className={`relative w-14 h-7 rounded-full flex items-center justify-between px-1.5 text-[10px] font-bold flex-shrink-0 ${is48 ? 'bg-red-500' : 'bg-amber-500'}`}>
+                    <span className={`text-white ${is48 ? 'opacity-100' : 'opacity-0'}`}>48h</span>
+                    <span className={`text-white ${is48 ? 'opacity-0' : 'opacity-100'}`}>24h</span>
+                    <span className={`absolute top-0.5 w-6 h-6 bg-white rounded-full shadow-sm transition-all ${is48 ? 'left-7' : 'left-0.5'}`}></span>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* PRIX DE CESSION — champs libres */}
+      <div className={card}>
+        <div className={cardHead}><Tag className="w-5 h-5 text-stone-600" /><h3 className="font-serif font-bold text-stone-800">Prix de cession (centre → magasin)</h3></div>
+        <div className="p-4 space-y-4">
+          <p className="text-sm text-stone-600">Saisissez le coût HT de chaque produit. Il sert à la facturation entre le centre et les magasins (+ marge opérationnelle 10% et TVA, comme l'app boutique). Un produit sans coût est facturé 0 € et signalé dans l'onglet Facturation.</p>
+          {missingCount > 0 && (
+            <div className="text-xs p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 font-medium">{missingCount} produit{missingCount > 1 ? 's' : ''} sans coût renseigné</div>
+          )}
+          <div className="flex gap-2 overflow-x-auto pb-1">
+            {CATS.map(cat => (
+              <button key={cat} onClick={() => setActiveCat(cat)} className={`px-3 py-2 rounded-lg font-medium text-sm whitespace-nowrap ${activeCat === cat ? 'bg-stone-800 text-amber-50' : 'bg-stone-100 text-stone-600'}`}>{cat}</button>
+            ))}
+          </div>
+          <div className="border border-stone-200 rounded-lg divide-y divide-stone-100">
+            {PRODUCTS.filter(p => p.cat === activeCat).map(p => {
+              const v = draft.cessionPrices[p.sku];
+              const has = v !== undefined && v !== null && v !== '';
+              const margin = has && p.price > 0 ? ((p.price - Number(v)) / p.price * 100) : null;
+              return (
+                <div key={p.sku} className="px-3 py-3 bg-white flex items-center gap-3">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-stone-800 text-sm">{p.name}</div>
+                    <div className="text-xs text-stone-400">{p.sku} · prix public {p.price.toFixed(2)}€</div>
+                  </div>
+                  <div className="text-xs text-right">
+                    <div className="text-stone-500 mb-0.5">Coût HT (€)</div>
+                    <input type="number" inputMode="decimal" min="0" step="0.01" placeholder="—" value={has ? v : ""}
+                      onChange={e => updateCessionPrice(p.sku, e.target.value)}
+                      className={`w-24 px-2 py-1.5 border-2 rounded text-right font-medium text-sm ${has ? 'border-amber-400 bg-amber-50' : 'border-red-200 bg-white'}`} />
+                  </div>
+                  <div className="text-xs text-right w-12">
+                    <div className="text-stone-500">Marge</div>
+                    <div className={`font-bold ${margin === null ? 'text-stone-300' : margin >= 30 ? 'text-emerald-700' : margin >= 10 ? 'text-amber-700' : 'text-red-600'}`}>{margin === null ? '—' : margin.toFixed(0) + '%'}</div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {saveError && <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm"><strong>Paramètres non enregistrés :</strong> {saveError}</div>}
+
+      {isDirty && (
+        <div className="fixed bottom-0 left-0 right-0 bg-white border-t-2 border-amber-400 shadow-2xl z-40 safe-bottom">
+          <div className="max-w-3xl mx-auto px-3 pt-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-amber-800"><AlertCircle className="w-5 h-5" /><span className="font-medium text-sm">Modifications non enregistrées</span></div>
+            <div className="flex gap-2">
+              <button onClick={reset} disabled={saving} className="px-4 py-2.5 border border-stone-300 rounded-lg font-medium text-stone-700">Annuler</button>
+              <button onClick={save} disabled={saving} className="flex items-center gap-2 px-5 py-2.5 bg-amber-700 text-amber-50 rounded-lg font-bold shadow-md disabled:opacity-50">
+                {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Check className="w-5 h-5" />} Enregistrer
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {savedFlag && (
+        <div className="fixed bottom-6 right-6 bg-emerald-600 text-white px-5 py-3 rounded-lg shadow-lg flex items-center gap-2 z-50"><Check className="w-5 h-5" /><span className="font-medium">Paramètres enregistrés</span></div>
+      )}
+    </div>
+  );
+}
+
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(React.createElement(App));
